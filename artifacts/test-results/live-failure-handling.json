@@ -1,0 +1,6 @@
+{
+  "invalid_model_http_status": 400,
+  "max_tokens_exceeded_http_status": 400,
+  "ssrf_upstream_override_http_status": 400,
+  "all_rejected_safely": true
+}

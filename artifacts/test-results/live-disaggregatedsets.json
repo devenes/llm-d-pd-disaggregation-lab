@@ -1,0 +1,712 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "disaggregatedset.x-k8s.io/v1",
+            "kind": "DisaggregatedSet",
+            "metadata": {
+                "annotations": {
+                    "disaggregatedset.x-k8s.io/max-unavailable": "{\"decode\":1,\"prefill\":1}",
+                    "disaggregatedset.x-k8s.io/revision-hash-version": "v2",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"disaggregatedset.x-k8s.io/v1\",\"kind\":\"DisaggregatedSet\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/component\":\"disaggregatedset\",\"app.kubernetes.io/name\":\"qwen25-pd-disagg\",\"app.kubernetes.io/part-of\":\"llm-d-pd-disaggregation-lab\"},\"name\":\"qwen25-pd-disagg\",\"namespace\":\"llm-d-pd-lab\"},\"spec\":{\"roles\":[{\"name\":\"prefill\",\"spec\":{\"leaderWorkerTemplate\":{\"restartPolicy\":\"RecreateGroupOnPodRestart\",\"size\":1,\"workerTemplate\":{\"metadata\":{\"labels\":{\"app.kubernetes.io/component\":\"model-server\",\"app.kubernetes.io/name\":\"qwen25-pd-disagg\",\"llm-d.ai/guide\":\"pd-disaggregation\",\"llm-d.ai/inference-serving\":\"true\",\"llm-d.ai/model\":\"qwen2-5-0-5b-instruct\",\"llm-d.ai/pd-role\":\"prefill\",\"llm-d.ai/role\":\"prefill\"}},\"spec\":{\"affinity\":{\"podAntiAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":[{\"labelSelector\":{\"matchLabels\":{\"llm-d.ai/role\":\"decode\"}},\"topologyKey\":\"kubernetes.io/hostname\"}]}},\"containers\":[{\"args\":[\"Qwen/Qwen2.5-0.5B-Instruct\",\"--host=0.0.0.0\",\"--port=8000\",\"--enable-scale-out\",\"--enable-prefix-caching\",\"--disable-hybrid-kv-cache-manager\",\"--disable-access-log-for-endpoints=/health,/metrics,/v1/models\",\"--max_model_len=2048\",\"--max-num-seqs=8\",\"--block-size=64\",\"--kv-transfer-config\",\"{\\\"kv_connector\\\":\\\"NixlConnector\\\",\\\"kv_role\\\":\\\"kv_producer\\\",\\\"kv_buffer_device\\\":\\\"cpu\\\",\\\"kv_connector_extra_config\\\":{\\\"backends\\\":[\\\"UCX\\\"]}}\",\"--kv-events-config\",\"{\\\"enable_kv_cache_events\\\":true,\\\"publisher\\\":\\\"zmq\\\",\\\"endpoint\\\":\\\"$(KV_EVENTS_ENDPOINT)\\\",\\\"replay_endpoint\\\":\\\"$(KV_EVENTS_REPLAY_ENDPOINT)\\\",\\\"topic\\\":\\\"kv@$(POD_IP):$(POD_PORT)@Qwen/Qwen2.5-0.5B-Instruct\\\"}\",\"--shutdown-timeout=30\"],\"command\":[\"vllm\",\"serve\"],\"env\":[{\"name\":\"POD_IP\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"status.podIP\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}},{\"name\":\"POD_PORT\",\"value\":\"8000\"},{\"name\":\"VLLM_NIXL_SIDE_CHANNEL_HOST\",\"value\":\"$(POD_IP)\"},{\"name\":\"VLLM_NIXL_SIDE_CHANNEL_PORT\",\"value\":\"5600\"},{\"name\":\"UCX_TLS\",\"value\":\"tcp,sm,self\"},{\"name\":\"UCX_SOCKADDR_TLS_PRIORITY\",\"value\":\"sockcm\"},{\"name\":\"UCX_NET_DEVICES\",\"value\":\"all\"},{\"name\":\"KV_EVENTS_ENDPOINT\",\"value\":\"tcp://*:5556\"},{\"name\":\"KV_EVENTS_REPLAY_ENDPOINT\",\"value\":\"tcp://*:5559\"},{\"name\":\"DO_NOT_TRACK\",\"value\":\"1\"},{\"name\":\"VLLM_CPU_KVCACHE_SPACE\",\"value\":\"4\"},{\"name\":\"VLLM_CPU_NUM_OF_RESERVED_CPU\",\"value\":\"1\"},{\"name\":\"HF_HOME\",\"value\":\"/var/cache/huggingface\"}],\"image\":\"us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1\",\"imagePullPolicy\":\"Always\",\"livenessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/health\",\"port\":8000},\"periodSeconds\":10,\"timeoutSeconds\":5},\"name\":\"vllm\",\"ports\":[{\"containerPort\":8000,\"name\":\"modelserver\",\"protocol\":\"TCP\"},{\"containerPort\":5600,\"name\":\"nixl\",\"protocol\":\"TCP\"},{\"containerPort\":5556,\"name\":\"kv-events\",\"protocol\":\"TCP\"},{\"containerPort\":5559,\"name\":\"kv-replay\",\"protocol\":\"TCP\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/v1/models\",\"port\":8000},\"periodSeconds\":5,\"timeoutSeconds\":3},\"resources\":{\"limits\":{\"cpu\":\"18\",\"memory\":\"36Gi\"},\"requests\":{\"cpu\":\"12\",\"memory\":\"20Gi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"add\":[\"SYS_NICE\"]},\"seccompProfile\":{\"type\":\"Unconfined\"}},\"startupProbe\":{\"failureThreshold\":90,\"httpGet\":{\"path\":\"/v1/models\",\"port\":8000},\"initialDelaySeconds\":10,\"periodSeconds\":10,\"timeoutSeconds\":5},\"volumeMounts\":[{\"mountPath\":\"/var/cache/huggingface\",\"name\":\"hf-cache\"},{\"mountPath\":\"/dev/shm\",\"name\":\"dshm\"},{\"mountPath\":\"/.cache\",\"name\":\"torch-compile-cache\"},{\"mountPath\":\"/.triton\",\"name\":\"triton-cache\"},{\"mountPath\":\"/.config\",\"name\":\"vllm-config\"}]}],\"nodeSelector\":{\"llm-d.ai/pd-role\":\"prefill\"},\"terminationGracePeriodSeconds\":60,\"volumes\":[{\"hostPath\":{\"path\":\"/var/cache/huggingface\",\"type\":\"DirectoryOrCreate\"},\"name\":\"hf-cache\"},{\"emptyDir\":{\"medium\":\"Memory\",\"sizeLimit\":\"4Gi\"},\"name\":\"dshm\"},{\"emptyDir\":{},\"name\":\"torch-compile-cache\"},{\"emptyDir\":{},\"name\":\"triton-cache\"},{\"emptyDir\":{},\"name\":\"vllm-config\"}]}}},\"replicas\":1,\"rolloutStrategy\":{\"rollingUpdateConfiguration\":{\"maxSurge\":1,\"maxUnavailable\":1},\"type\":\"RollingUpdate\"}}},{\"name\":\"decode\",\"spec\":{\"leaderWorkerTemplate\":{\"restartPolicy\":\"RecreateGroupOnPodRestart\",\"size\":1,\"workerTemplate\":{\"metadata\":{\"labels\":{\"app.kubernetes.io/component\":\"model-server\",\"app.kubernetes.io/name\":\"qwen25-pd-disagg\",\"llm-d.ai/guide\":\"pd-disaggregation\",\"llm-d.ai/inference-serving\":\"true\",\"llm-d.ai/model\":\"qwen2-5-0-5b-instruct\",\"llm-d.ai/pd-role\":\"decode\",\"llm-d.ai/role\":\"decode\"}},\"spec\":{\"affinity\":{\"podAntiAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":[{\"labelSelector\":{\"matchLabels\":{\"llm-d.ai/role\":\"prefill\"}},\"topologyKey\":\"kubernetes.io/hostname\"}]}},\"containers\":[{\"args\":[\"Qwen/Qwen2.5-0.5B-Instruct\",\"--host=0.0.0.0\",\"--port=8200\",\"--enable-scale-out\",\"--enable-prefix-caching\",\"--disable-hybrid-kv-cache-manager\",\"--disable-access-log-for-endpoints=/health,/metrics,/v1/models\",\"--max_model_len=2048\",\"--max-num-seqs=8\",\"--block-size=64\",\"--kv-transfer-config\",\"{\\\"kv_connector\\\":\\\"NixlConnector\\\",\\\"kv_role\\\":\\\"kv_consumer\\\",\\\"kv_buffer_device\\\":\\\"cpu\\\",\\\"kv_connector_extra_config\\\":{\\\"backends\\\":[\\\"UCX\\\"]}}\",\"--kv-events-config\",\"{\\\"enable_kv_cache_events\\\":true,\\\"publisher\\\":\\\"zmq\\\",\\\"endpoint\\\":\\\"$(KV_EVENTS_ENDPOINT)\\\",\\\"replay_endpoint\\\":\\\"$(KV_EVENTS_REPLAY_ENDPOINT)\\\",\\\"topic\\\":\\\"kv@$(POD_IP):8000@Qwen/Qwen2.5-0.5B-Instruct\\\"}\",\"--shutdown-timeout=30\"],\"command\":[\"vllm\",\"serve\"],\"env\":[{\"name\":\"POD_IP\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"status.podIP\"}}},{\"name\":\"NODE_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"spec.nodeName\"}}},{\"name\":\"POD_PORT\",\"value\":\"8200\"},{\"name\":\"VLLM_NIXL_SIDE_CHANNEL_HOST\",\"value\":\"$(POD_IP)\"},{\"name\":\"VLLM_NIXL_SIDE_CHANNEL_PORT\",\"value\":\"5600\"},{\"name\":\"UCX_TLS\",\"value\":\"tcp,sm,self\"},{\"name\":\"UCX_SOCKADDR_TLS_PRIORITY\",\"value\":\"sockcm\"},{\"name\":\"UCX_NET_DEVICES\",\"value\":\"all\"},{\"name\":\"KV_EVENTS_ENDPOINT\",\"value\":\"tcp://*:5556\"},{\"name\":\"KV_EVENTS_REPLAY_ENDPOINT\",\"value\":\"tcp://*:5559\"},{\"name\":\"DO_NOT_TRACK\",\"value\":\"1\"},{\"name\":\"VLLM_CPU_KVCACHE_SPACE\",\"value\":\"4\"},{\"name\":\"VLLM_CPU_NUM_OF_RESERVED_CPU\",\"value\":\"1\"},{\"name\":\"HF_HOME\",\"value\":\"/var/cache/huggingface\"}],\"image\":\"us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1\",\"imagePullPolicy\":\"Always\",\"livenessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/health\",\"port\":8200},\"periodSeconds\":10,\"timeoutSeconds\":5},\"name\":\"vllm\",\"ports\":[{\"containerPort\":8200,\"name\":\"vllm-internal\",\"protocol\":\"TCP\"},{\"containerPort\":5600,\"name\":\"nixl\",\"protocol\":\"TCP\"},{\"containerPort\":5556,\"name\":\"kv-events\",\"protocol\":\"TCP\"},{\"containerPort\":5559,\"name\":\"kv-replay\",\"protocol\":\"TCP\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/v1/models\",\"port\":8200},\"periodSeconds\":5,\"timeoutSeconds\":3},\"resources\":{\"limits\":{\"cpu\":\"18\",\"memory\":\"36Gi\"},\"requests\":{\"cpu\":\"12\",\"memory\":\"20Gi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"add\":[\"SYS_NICE\"]},\"seccompProfile\":{\"type\":\"Unconfined\"}},\"startupProbe\":{\"failureThreshold\":90,\"httpGet\":{\"path\":\"/v1/models\",\"port\":8200},\"initialDelaySeconds\":10,\"periodSeconds\":10,\"timeoutSeconds\":5},\"volumeMounts\":[{\"mountPath\":\"/var/cache/huggingface\",\"name\":\"hf-cache\"},{\"mountPath\":\"/dev/shm\",\"name\":\"dshm\"},{\"mountPath\":\"/.cache\",\"name\":\"torch-compile-cache\"},{\"mountPath\":\"/.triton\",\"name\":\"triton-cache\"},{\"mountPath\":\"/.config\",\"name\":\"vllm-config\"}]}],\"initContainers\":[{\"args\":[\"--port=8000\",\"--model-server-port=8200\",\"--kv-connector=nixlv2\",\"--secure-serving=false\",\"--tracing=true\",\"--metrics-port=9091\",\"--zap-log-level=debug\"],\"env\":[{\"name\":\"POD_IP\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"status.podIP\"}}},{\"name\":\"OTEL_SERVICE_NAME\",\"value\":\"llm-d-disagg-sidecar\"},{\"name\":\"OTEL_EXPORTER_OTLP_ENDPOINT\",\"value\":\"http://otel-collector.llm-d-pd-lab.svc.cluster.local:4317\"},{\"name\":\"OTEL_EXPORTER_OTLP_INSECURE\",\"value\":\"true\"},{\"name\":\"OTEL_TRACES_SAMPLER\",\"value\":\"parentbased_traceidratio\"},{\"name\":\"OTEL_TRACES_SAMPLER_ARG\",\"value\":\"1.0\"}],\"image\":\"ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"routing-proxy\",\"ports\":[{\"containerPort\":8000,\"name\":\"proxy\",\"protocol\":\"TCP\"},{\"containerPort\":9091,\"name\":\"proxy-metrics\",\"protocol\":\"TCP\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/health\",\"port\":8000},\"periodSeconds\":5,\"timeoutSeconds\":3},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"250m\",\"memory\":\"256Mi\"}},\"restartPolicy\":\"Always\",\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true,\"runAsNonRoot\":true,\"runAsUser\":65532},\"startupProbe\":{\"failureThreshold\":90,\"httpGet\":{\"path\":\"/health\",\"port\":8000},\"initialDelaySeconds\":10,\"periodSeconds\":10,\"timeoutSeconds\":5}}],\"nodeSelector\":{\"llm-d.ai/pd-role\":\"decode\"},\"terminationGracePeriodSeconds\":60,\"volumes\":[{\"hostPath\":{\"path\":\"/var/cache/huggingface\",\"type\":\"DirectoryOrCreate\"},\"name\":\"hf-cache\"},{\"emptyDir\":{\"medium\":\"Memory\",\"sizeLimit\":\"4Gi\"},\"name\":\"dshm\"},{\"emptyDir\":{},\"name\":\"torch-compile-cache\"},{\"emptyDir\":{},\"name\":\"triton-cache\"},{\"emptyDir\":{},\"name\":\"vllm-config\"}]}}},\"replicas\":1,\"rolloutStrategy\":{\"rollingUpdateConfiguration\":{\"maxSurge\":1,\"maxUnavailable\":1},\"type\":\"RollingUpdate\"}}}]}}\n"
+                },
+                "creationTimestamp": "2026-10-27T08:53:37Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "disaggregatedset",
+                    "app.kubernetes.io/name": "qwen25-pd-disagg",
+                    "app.kubernetes.io/part-of": "llm-d-pd-disaggregation-lab"
+                },
+                "name": "qwen25-pd-disagg",
+                "namespace": "llm-d-pd-lab",
+                "resourceVersion": "1793091390239983009",
+                "uid": "28ee43dc-d0fd-4565-805a-a0cdcf226412"
+            },
+            "spec": {
+                "roles": [
+                    {
+                        "name": "prefill",
+                        "spec": {
+                            "groupIdentity": "Ordinal",
+                            "groupReplacementPolicy": "PostTermination",
+                            "leaderWorkerTemplate": {
+                                "restartPolicy": "RecreateGroupOnPodRestart",
+                                "size": 1,
+                                "workerTemplate": {
+                                    "metadata": {
+                                        "labels": {
+                                            "app.kubernetes.io/component": "model-server",
+                                            "app.kubernetes.io/name": "qwen25-pd-disagg",
+                                            "llm-d.ai/guide": "pd-disaggregation",
+                                            "llm-d.ai/inference-serving": "true",
+                                            "llm-d.ai/model": "qwen2-5-0-5b-instruct",
+                                            "llm-d.ai/pd-role": "prefill",
+                                            "llm-d.ai/role": "prefill"
+                                        }
+                                    },
+                                    "spec": {
+                                        "affinity": {
+                                            "podAntiAffinity": {
+                                                "requiredDuringSchedulingIgnoredDuringExecution": [
+                                                    {
+                                                        "labelSelector": {
+                                                            "matchLabels": {
+                                                                "llm-d.ai/role": "decode"
+                                                            }
+                                                        },
+                                                        "topologyKey": "kubernetes.io/hostname"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "containers": [
+                                            {
+                                                "args": [
+                                                    "Qwen/Qwen2.5-0.5B-Instruct",
+                                                    "--host=0.0.0.0",
+                                                    "--port=8000",
+                                                    "--enable-scale-out",
+                                                    "--enable-prefix-caching",
+                                                    "--disable-hybrid-kv-cache-manager",
+                                                    "--disable-access-log-for-endpoints=/health,/metrics,/v1/models",
+                                                    "--max_model_len=2048",
+                                                    "--max-num-seqs=8",
+                                                    "--block-size=64",
+                                                    "--kv-transfer-config",
+                                                    "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_producer\",\"kv_buffer_device\":\"cpu\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}",
+                                                    "--kv-events-config",
+                                                    "{\"enable_kv_cache_events\":true,\"publisher\":\"zmq\",\"endpoint\":\"$(KV_EVENTS_ENDPOINT)\",\"replay_endpoint\":\"$(KV_EVENTS_REPLAY_ENDPOINT)\",\"topic\":\"kv@$(POD_IP):$(POD_PORT)@Qwen/Qwen2.5-0.5B-Instruct\"}",
+                                                    "--shutdown-timeout=30"
+                                                ],
+                                                "command": [
+                                                    "vllm",
+                                                    "serve"
+                                                ],
+                                                "env": [
+                                                    {
+                                                        "name": "POD_IP",
+                                                        "valueFrom": {
+                                                            "fieldRef": {
+                                                                "fieldPath": "status.podIP"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "NODE_NAME",
+                                                        "valueFrom": {
+                                                            "fieldRef": {
+                                                                "fieldPath": "spec.nodeName"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "POD_PORT",
+                                                        "value": "8000"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_NIXL_SIDE_CHANNEL_HOST",
+                                                        "value": "$(POD_IP)"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_NIXL_SIDE_CHANNEL_PORT",
+                                                        "value": "5600"
+                                                    },
+                                                    {
+                                                        "name": "UCX_TLS",
+                                                        "value": "tcp,sm,self"
+                                                    },
+                                                    {
+                                                        "name": "UCX_SOCKADDR_TLS_PRIORITY",
+                                                        "value": "sockcm"
+                                                    },
+                                                    {
+                                                        "name": "UCX_NET_DEVICES",
+                                                        "value": "all"
+                                                    },
+                                                    {
+                                                        "name": "KV_EVENTS_ENDPOINT",
+                                                        "value": "tcp://*:5556"
+                                                    },
+                                                    {
+                                                        "name": "KV_EVENTS_REPLAY_ENDPOINT",
+                                                        "value": "tcp://*:5559"
+                                                    },
+                                                    {
+                                                        "name": "DO_NOT_TRACK",
+                                                        "value": "1"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_CPU_KVCACHE_SPACE",
+                                                        "value": "4"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_CPU_NUM_OF_RESERVED_CPU",
+                                                        "value": "1"
+                                                    },
+                                                    {
+                                                        "name": "HF_HOME",
+                                                        "value": "/var/cache/huggingface"
+                                                    }
+                                                ],
+                                                "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                                                "imagePullPolicy": "Always",
+                                                "livenessProbe": {
+                                                    "failureThreshold": 3,
+                                                    "httpGet": {
+                                                        "path": "/health",
+                                                        "port": 8000
+                                                    },
+                                                    "periodSeconds": 10,
+                                                    "timeoutSeconds": 5
+                                                },
+                                                "name": "vllm",
+                                                "ports": [
+                                                    {
+                                                        "containerPort": 8000,
+                                                        "name": "modelserver",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5600,
+                                                        "name": "nixl",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5556,
+                                                        "name": "kv-events",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5559,
+                                                        "name": "kv-replay",
+                                                        "protocol": "TCP"
+                                                    }
+                                                ],
+                                                "readinessProbe": {
+                                                    "failureThreshold": 3,
+                                                    "httpGet": {
+                                                        "path": "/v1/models",
+                                                        "port": 8000
+                                                    },
+                                                    "periodSeconds": 5,
+                                                    "timeoutSeconds": 3
+                                                },
+                                                "resources": {
+                                                    "limits": {
+                                                        "cpu": "18",
+                                                        "memory": "36Gi"
+                                                    },
+                                                    "requests": {
+                                                        "cpu": "12",
+                                                        "memory": "20Gi"
+                                                    }
+                                                },
+                                                "securityContext": {
+                                                    "allowPrivilegeEscalation": false,
+                                                    "capabilities": {
+                                                        "add": [
+                                                            "SYS_NICE"
+                                                        ]
+                                                    },
+                                                    "seccompProfile": {
+                                                        "type": "Unconfined"
+                                                    }
+                                                },
+                                                "startupProbe": {
+                                                    "failureThreshold": 90,
+                                                    "httpGet": {
+                                                        "path": "/v1/models",
+                                                        "port": 8000
+                                                    },
+                                                    "initialDelaySeconds": 10,
+                                                    "periodSeconds": 10,
+                                                    "timeoutSeconds": 5
+                                                },
+                                                "volumeMounts": [
+                                                    {
+                                                        "mountPath": "/var/cache/huggingface",
+                                                        "name": "hf-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/dev/shm",
+                                                        "name": "dshm"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.cache",
+                                                        "name": "torch-compile-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.triton",
+                                                        "name": "triton-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.config",
+                                                        "name": "vllm-config"
+                                                    }
+                                                ]
+                                            }
+                                        ],
+                                        "nodeSelector": {
+                                            "llm-d.ai/pd-role": "prefill"
+                                        },
+                                        "terminationGracePeriodSeconds": 60,
+                                        "volumes": [
+                                            {
+                                                "hostPath": {
+                                                    "path": "/var/cache/huggingface",
+                                                    "type": "DirectoryOrCreate"
+                                                },
+                                                "name": "hf-cache"
+                                            },
+                                            {
+                                                "emptyDir": {
+                                                    "medium": "Memory",
+                                                    "sizeLimit": "4Gi"
+                                                },
+                                                "name": "dshm"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "torch-compile-cache"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "triton-cache"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "vllm-config"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "podTerminationPolicy": "Sequential",
+                            "replicas": 1,
+                            "rolloutStrategy": {
+                                "rollingUpdateConfiguration": {
+                                    "maxSurge": 1,
+                                    "maxUnavailable": 1,
+                                    "partition": 0
+                                },
+                                "type": "RollingUpdate"
+                            },
+                            "startupPolicy": "LeaderCreated"
+                        }
+                    },
+                    {
+                        "name": "decode",
+                        "spec": {
+                            "groupIdentity": "Ordinal",
+                            "groupReplacementPolicy": "PostTermination",
+                            "leaderWorkerTemplate": {
+                                "restartPolicy": "RecreateGroupOnPodRestart",
+                                "size": 1,
+                                "workerTemplate": {
+                                    "metadata": {
+                                        "labels": {
+                                            "app.kubernetes.io/component": "model-server",
+                                            "app.kubernetes.io/name": "qwen25-pd-disagg",
+                                            "llm-d.ai/guide": "pd-disaggregation",
+                                            "llm-d.ai/inference-serving": "true",
+                                            "llm-d.ai/model": "qwen2-5-0-5b-instruct",
+                                            "llm-d.ai/pd-role": "decode",
+                                            "llm-d.ai/role": "decode"
+                                        }
+                                    },
+                                    "spec": {
+                                        "affinity": {
+                                            "podAntiAffinity": {
+                                                "requiredDuringSchedulingIgnoredDuringExecution": [
+                                                    {
+                                                        "labelSelector": {
+                                                            "matchLabels": {
+                                                                "llm-d.ai/role": "prefill"
+                                                            }
+                                                        },
+                                                        "topologyKey": "kubernetes.io/hostname"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "containers": [
+                                            {
+                                                "args": [
+                                                    "Qwen/Qwen2.5-0.5B-Instruct",
+                                                    "--host=0.0.0.0",
+                                                    "--port=8200",
+                                                    "--enable-scale-out",
+                                                    "--enable-prefix-caching",
+                                                    "--disable-hybrid-kv-cache-manager",
+                                                    "--disable-access-log-for-endpoints=/health,/metrics,/v1/models",
+                                                    "--max_model_len=2048",
+                                                    "--max-num-seqs=8",
+                                                    "--block-size=64",
+                                                    "--kv-transfer-config",
+                                                    "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_consumer\",\"kv_buffer_device\":\"cpu\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}",
+                                                    "--kv-events-config",
+                                                    "{\"enable_kv_cache_events\":true,\"publisher\":\"zmq\",\"endpoint\":\"$(KV_EVENTS_ENDPOINT)\",\"replay_endpoint\":\"$(KV_EVENTS_REPLAY_ENDPOINT)\",\"topic\":\"kv@$(POD_IP):8000@Qwen/Qwen2.5-0.5B-Instruct\"}",
+                                                    "--shutdown-timeout=30"
+                                                ],
+                                                "command": [
+                                                    "vllm",
+                                                    "serve"
+                                                ],
+                                                "env": [
+                                                    {
+                                                        "name": "POD_IP",
+                                                        "valueFrom": {
+                                                            "fieldRef": {
+                                                                "fieldPath": "status.podIP"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "NODE_NAME",
+                                                        "valueFrom": {
+                                                            "fieldRef": {
+                                                                "fieldPath": "spec.nodeName"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "POD_PORT",
+                                                        "value": "8200"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_NIXL_SIDE_CHANNEL_HOST",
+                                                        "value": "$(POD_IP)"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_NIXL_SIDE_CHANNEL_PORT",
+                                                        "value": "5600"
+                                                    },
+                                                    {
+                                                        "name": "UCX_TLS",
+                                                        "value": "tcp,sm,self"
+                                                    },
+                                                    {
+                                                        "name": "UCX_SOCKADDR_TLS_PRIORITY",
+                                                        "value": "sockcm"
+                                                    },
+                                                    {
+                                                        "name": "UCX_NET_DEVICES",
+                                                        "value": "all"
+                                                    },
+                                                    {
+                                                        "name": "KV_EVENTS_ENDPOINT",
+                                                        "value": "tcp://*:5556"
+                                                    },
+                                                    {
+                                                        "name": "KV_EVENTS_REPLAY_ENDPOINT",
+                                                        "value": "tcp://*:5559"
+                                                    },
+                                                    {
+                                                        "name": "DO_NOT_TRACK",
+                                                        "value": "1"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_CPU_KVCACHE_SPACE",
+                                                        "value": "4"
+                                                    },
+                                                    {
+                                                        "name": "VLLM_CPU_NUM_OF_RESERVED_CPU",
+                                                        "value": "1"
+                                                    },
+                                                    {
+                                                        "name": "HF_HOME",
+                                                        "value": "/var/cache/huggingface"
+                                                    }
+                                                ],
+                                                "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                                                "imagePullPolicy": "Always",
+                                                "livenessProbe": {
+                                                    "failureThreshold": 3,
+                                                    "httpGet": {
+                                                        "path": "/health",
+                                                        "port": 8200
+                                                    },
+                                                    "periodSeconds": 10,
+                                                    "timeoutSeconds": 5
+                                                },
+                                                "name": "vllm",
+                                                "ports": [
+                                                    {
+                                                        "containerPort": 8200,
+                                                        "name": "vllm-internal",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5600,
+                                                        "name": "nixl",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5556,
+                                                        "name": "kv-events",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 5559,
+                                                        "name": "kv-replay",
+                                                        "protocol": "TCP"
+                                                    }
+                                                ],
+                                                "readinessProbe": {
+                                                    "failureThreshold": 3,
+                                                    "httpGet": {
+                                                        "path": "/v1/models",
+                                                        "port": 8200
+                                                    },
+                                                    "periodSeconds": 5,
+                                                    "timeoutSeconds": 3
+                                                },
+                                                "resources": {
+                                                    "limits": {
+                                                        "cpu": "18",
+                                                        "memory": "36Gi"
+                                                    },
+                                                    "requests": {
+                                                        "cpu": "12",
+                                                        "memory": "20Gi"
+                                                    }
+                                                },
+                                                "securityContext": {
+                                                    "allowPrivilegeEscalation": false,
+                                                    "capabilities": {
+                                                        "add": [
+                                                            "SYS_NICE"
+                                                        ]
+                                                    },
+                                                    "seccompProfile": {
+                                                        "type": "Unconfined"
+                                                    }
+                                                },
+                                                "startupProbe": {
+                                                    "failureThreshold": 90,
+                                                    "httpGet": {
+                                                        "path": "/v1/models",
+                                                        "port": 8200
+                                                    },
+                                                    "initialDelaySeconds": 10,
+                                                    "periodSeconds": 10,
+                                                    "timeoutSeconds": 5
+                                                },
+                                                "volumeMounts": [
+                                                    {
+                                                        "mountPath": "/var/cache/huggingface",
+                                                        "name": "hf-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/dev/shm",
+                                                        "name": "dshm"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.cache",
+                                                        "name": "torch-compile-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.triton",
+                                                        "name": "triton-cache"
+                                                    },
+                                                    {
+                                                        "mountPath": "/.config",
+                                                        "name": "vllm-config"
+                                                    }
+                                                ]
+                                            }
+                                        ],
+                                        "initContainers": [
+                                            {
+                                                "args": [
+                                                    "--port=8000",
+                                                    "--model-server-port=8200",
+                                                    "--kv-connector=nixlv2",
+                                                    "--secure-serving=false",
+                                                    "--tracing=true",
+                                                    "--metrics-port=9091",
+                                                    "--zap-log-level=debug"
+                                                ],
+                                                "env": [
+                                                    {
+                                                        "name": "POD_IP",
+                                                        "valueFrom": {
+                                                            "fieldRef": {
+                                                                "fieldPath": "status.podIP"
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "OTEL_SERVICE_NAME",
+                                                        "value": "llm-d-disagg-sidecar"
+                                                    },
+                                                    {
+                                                        "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                                                        "value": "http://otel-collector.llm-d-pd-lab.svc.cluster.local:4317"
+                                                    },
+                                                    {
+                                                        "name": "OTEL_EXPORTER_OTLP_INSECURE",
+                                                        "value": "true"
+                                                    },
+                                                    {
+                                                        "name": "OTEL_TRACES_SAMPLER",
+                                                        "value": "parentbased_traceidratio"
+                                                    },
+                                                    {
+                                                        "name": "OTEL_TRACES_SAMPLER_ARG",
+                                                        "value": "1.0"
+                                                    }
+                                                ],
+                                                "image": "ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0",
+                                                "imagePullPolicy": "IfNotPresent",
+                                                "name": "routing-proxy",
+                                                "ports": [
+                                                    {
+                                                        "containerPort": 8000,
+                                                        "name": "proxy",
+                                                        "protocol": "TCP"
+                                                    },
+                                                    {
+                                                        "containerPort": 9091,
+                                                        "name": "proxy-metrics",
+                                                        "protocol": "TCP"
+                                                    }
+                                                ],
+                                                "readinessProbe": {
+                                                    "failureThreshold": 3,
+                                                    "httpGet": {
+                                                        "path": "/health",
+                                                        "port": 8000
+                                                    },
+                                                    "periodSeconds": 5,
+                                                    "timeoutSeconds": 3
+                                                },
+                                                "resources": {
+                                                    "limits": {
+                                                        "cpu": "1",
+                                                        "memory": "512Mi"
+                                                    },
+                                                    "requests": {
+                                                        "cpu": "250m",
+                                                        "memory": "256Mi"
+                                                    }
+                                                },
+                                                "restartPolicy": "Always",
+                                                "securityContext": {
+                                                    "allowPrivilegeEscalation": false,
+                                                    "capabilities": {
+                                                        "drop": [
+                                                            "ALL"
+                                                        ]
+                                                    },
+                                                    "readOnlyRootFilesystem": true,
+                                                    "runAsNonRoot": true,
+                                                    "runAsUser": 65532
+                                                },
+                                                "startupProbe": {
+                                                    "failureThreshold": 90,
+                                                    "httpGet": {
+                                                        "path": "/health",
+                                                        "port": 8000
+                                                    },
+                                                    "initialDelaySeconds": 10,
+                                                    "periodSeconds": 10,
+                                                    "timeoutSeconds": 5
+                                                }
+                                            }
+                                        ],
+                                        "nodeSelector": {
+                                            "llm-d.ai/pd-role": "decode"
+                                        },
+                                        "terminationGracePeriodSeconds": 60,
+                                        "volumes": [
+                                            {
+                                                "hostPath": {
+                                                    "path": "/var/cache/huggingface",
+                                                    "type": "DirectoryOrCreate"
+                                                },
+                                                "name": "hf-cache"
+                                            },
+                                            {
+                                                "emptyDir": {
+                                                    "medium": "Memory",
+                                                    "sizeLimit": "4Gi"
+                                                },
+                                                "name": "dshm"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "torch-compile-cache"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "triton-cache"
+                                            },
+                                            {
+                                                "emptyDir": {},
+                                                "name": "vllm-config"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "podTerminationPolicy": "Sequential",
+                            "replicas": 1,
+                            "rolloutStrategy": {
+                                "rollingUpdateConfiguration": {
+                                    "maxSurge": 1,
+                                    "maxUnavailable": 1,
+                                    "partition": 0
+                                },
+                                "type": "RollingUpdate"
+                            },
+                            "startupPolicy": "LeaderCreated"
+                        }
+                    }
+                ],
+                "slices": 1
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastTransitionTime": "2026-10-27T08:56:30Z",
+                        "message": "All roles have reached their desired replica count, ready and updated to the current revision",
+                        "observedGeneration": 1,
+                        "reason": "AllRolesReady",
+                        "status": "False",
+                        "type": "Progressing"
+                    },
+                    {
+                        "lastTransitionTime": "2026-10-27T08:56:30Z",
+                        "message": "All roles have reached their desired replica count, ready and updated to the current revision",
+                        "observedGeneration": 1,
+                        "reason": "AllRolesReady",
+                        "status": "True",
+                        "type": "Available"
+                    }
+                ],
+                "observedGeneration": 1,
+                "roleStatuses": [
+                    {
+                        "desiredReplicas": 1,
+                        "name": "prefill",
+                        "readyReplicas": 1,
+                        "replicas": 1,
+                        "updatedReplicas": 1
+                    },
+                    {
+                        "desiredReplicas": 1,
+                        "name": "decode",
+                        "readyReplicas": 1,
+                        "replicas": 1,
+                        "updatedReplicas": 1
+                    }
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

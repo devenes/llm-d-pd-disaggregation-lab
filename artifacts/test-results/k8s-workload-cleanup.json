@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-10-27T11:41:38.215956+00:00",
+  "cluster_name": "llm-d-pd-lab",
+  "namespace": "llm-d-pd-lab",
+  "helm_release_uninstalled": "llm-d-router",
+  "pre_cleanup_pods_in_namespace": 8,
+  "post_cleanup_pods_in_namespace": 0,
+  "namespace_deleted": true,
+  "status": "completed"
+}

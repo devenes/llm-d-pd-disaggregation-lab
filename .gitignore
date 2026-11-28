@@ -1,0 +1,50 @@
+# Terraform state and local provider caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+terraform/tfplan*
+
+# Dependencies & build outputs
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+artifacts/test-results/tfplan-raw.json
+artifacts/test-results/*-raw.json
+backend/bin/
+backend/pd-observer
+backend/pd-benchmark
+*.exe
+*.out
+coverage.out
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+kubeconfig*
+gcp-key*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

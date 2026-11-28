@@ -1,0 +1,13 @@
+project_id           = "your-gcp-project-id"
+region               = "us-west4"
+zone                 = "us-west4-a"
+cluster_name         = "llm-d-pd-lab"
+namespace            = "llm-d-pd-lab"
+deployment_profile   = "cpu-amx-nixl-tcp"
+system_machine_type  = "e2-standard-4"
+system_node_count    = 1
+worker_machine_type  = "c3-standard-22"
+prefill_node_count   = 1
+decode_node_count    = 1
+enable_gpu_workers   = false
+artifact_registry_id = "llm-d-pd-lab"

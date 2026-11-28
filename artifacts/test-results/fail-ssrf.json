@@ -1,0 +1,1 @@
+{"error":{"code":"upstream_override_forbidden","message":"client-supplied upstream_url is prohibited; upstream is strictly controlled by server allowlist","request_id":""}}

@@ -1,0 +1,107 @@
+{
+  "timestamp": "2026-10-27T11:52:01.413036+00:00",
+  "overall_passed": true,
+  "total_checks": 20,
+  "checks": [
+    {
+      "check": "yaml_schema:deploy/namespaces/namespace.yaml",
+      "passed": true,
+      "details": "1 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/llm-d/rbac-metrics-reader.yaml",
+      "passed": true,
+      "details": "6 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/disaggregatedset/disaggregatedset.yaml",
+      "passed": true,
+      "details": "1 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/disaggregatedset/services.yaml",
+      "passed": true,
+      "details": "2 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/telemetry/otel-collector.yaml",
+      "passed": true,
+      "details": "3 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/telemetry/jaeger.yaml",
+      "passed": true,
+      "details": "3 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/telemetry/prometheus.yaml",
+      "passed": true,
+      "details": "3 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/app/observer-api.yaml",
+      "passed": true,
+      "details": "3 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/app/frontend.yaml",
+      "passed": true,
+      "details": "3 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/network-policies/network-policies.yaml",
+      "passed": true,
+      "details": "2 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/rendered/llm-d-router-pd-disaggregation.yaml",
+      "passed": true,
+      "details": "13 K8s documents parsed"
+    },
+    {
+      "check": "yaml_schema:deploy/rendered/llm-d-router-prefix-pd-disaggregation.yaml",
+      "passed": true,
+      "details": "13 K8s documents parsed"
+    },
+    {
+      "check": "disaggregatedset_gvk",
+      "passed": true,
+      "details": "apiVersion=disaggregatedset.x-k8s.io/v1, kind=DisaggregatedSet"
+    },
+    {
+      "check": "disaggregatedset_roles",
+      "passed": true,
+      "details": "roles=['prefill', 'decode']"
+    },
+    {
+      "check": "distinct_node_selectors",
+      "passed": true,
+      "details": "prefill nodeSelector=prefill, decode nodeSelector=decode"
+    },
+    {
+      "check": "pod_anti_affinity_configured",
+      "passed": true,
+      "details": "Both prefill and decode roles enforce podAntiAffinity on kubernetes.io/hostname"
+    },
+    {
+      "check": "nixl_connector_roles",
+      "passed": true,
+      "details": "Prefill=kv_producer and Decode=kv_consumer with NixlConnector"
+    },
+    {
+      "check": "decode_routing_sidecar",
+      "passed": true,
+      "details": "Decode pod runs native routing-proxy sidecar with --kv-connector=nixlv2"
+    },
+    {
+      "check": "helm_rendered_resources",
+      "passed": true,
+      "details": "Rendered kinds: ['ServiceAccount', 'ConfigMap', 'ConfigMap', 'ClusterRole', 'ClusterRoleBinding', 'Role', 'Role', 'RoleBinding', 'RoleBinding', 'Service', 'Service', 'Deployment', 'InferencePool']"
+    },
+    {
+      "check": "pinned_container_images",
+      "passed": true,
+      "details": "unpinned=[]"
+    }
+  ]
+}

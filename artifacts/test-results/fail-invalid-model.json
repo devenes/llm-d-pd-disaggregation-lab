@@ -1,0 +1,1 @@
+{"error":{"code":"model_not_allowed","message":"model \"unauthorized/model\" is not in configured allowlist [Qwen/Qwen2.5-0.5B-Instruct]","request_id":""}}

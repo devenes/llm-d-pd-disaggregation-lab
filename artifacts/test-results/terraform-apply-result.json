@@ -1,0 +1,47 @@
+{
+  "status": "applied",
+  "resources_added": 25,
+  "resources_changed": 0,
+  "resources_destroyed": 0,
+  "outputs": {
+    "artifact_registry_url": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab",
+    "backend_port_forward_command": "kubectl -n llm-d-pd-lab port-forward svc/pd-observer-api 8080:8080",
+    "cluster_endpoint": "136.85.253.129",
+    "cluster_name": "llm-d-pd-lab",
+    "decode_node_pool": "decode-pool",
+    "deployment_profile": "cpu-amx-nixl-tcp",
+    "get_credentials_command": "gcloud container clusters get-credentials llm-d-pd-lab --zone us-west4-a --project your-gcp-project-id",
+    "namespace": "llm-d-pd-lab",
+    "prefill_node_pool": "prefill-pool",
+    "project_id": "your-gcp-project-id",
+    "region": "us-west4",
+    "ui_port_forward_command": "kubectl -n llm-d-pd-lab port-forward svc/pd-lab-frontend 5173:8080",
+    "zone": "us-west4-a"
+  },
+  "nodes": [
+    {
+      "name": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+      "zone": "us-west4-a",
+      "instance_type": "c3-standard-22",
+      "workload_pool": "",
+      "pd_role": "decode",
+      "ready": true
+    },
+    {
+      "name": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+      "zone": "us-west4-a",
+      "instance_type": "c3-standard-22",
+      "workload_pool": "",
+      "pd_role": "prefill",
+      "ready": true
+    },
+    {
+      "name": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+      "zone": "us-west4-a",
+      "instance_type": "e2-standard-4",
+      "workload_pool": "",
+      "pd_role": "system",
+      "ready": true
+    }
+  ]
+}

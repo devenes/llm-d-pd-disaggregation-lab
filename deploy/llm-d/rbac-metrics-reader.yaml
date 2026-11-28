@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pd-observer-api
+  namespace: llm-d-pd-lab
+  labels:
+    app.kubernetes.io/name: pd-observer-api
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: llm-d-pd-lab-metrics-and-node-reader
+rules:
+  - nonResourceURLs:
+      - "/metrics"
+    verbs:
+      - get
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: llm-d-pd-lab-metrics-and-node-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: llm-d-pd-lab-metrics-and-node-reader
+subjects:
+  - kind: ServiceAccount
+    name: llm-d-router-epp
+    namespace: llm-d-pd-lab
+  - kind: ServiceAccount
+    name: pd-observer-api
+    namespace: llm-d-pd-lab
+  - kind: ServiceAccount
+    name: default
+    namespace: llm-d-pd-lab
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: llm-d-pd-lab-epp-auth-delegator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: llm-d-router-epp
+    namespace: llm-d-pd-lab
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: llm-d-pd-lab-resource-reader
+  namespace: llm-d-pd-lab
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "endpoints", "configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["disaggregatedset.x-k8s.io"]
+    resources: ["disaggregatedsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["leaderworkerset.x-k8s.io"]
+    resources: ["leaderworkersets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["inference.networking.k8s.io"]
+    resources: ["inferencepools"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: llm-d-pd-lab-resource-reader
+  namespace: llm-d-pd-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: llm-d-pd-lab-resource-reader
+subjects:
+  - kind: ServiceAccount
+    name: pd-observer-api
+    namespace: llm-d-pd-lab
+  - kind: ServiceAccount
+    name: llm-d-router-epp
+    namespace: llm-d-pd-lab

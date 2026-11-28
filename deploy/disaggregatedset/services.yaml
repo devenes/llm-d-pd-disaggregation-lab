@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen25-pd-prefill-metrics
+  namespace: llm-d-pd-lab
+  labels:
+    app.kubernetes.io/name: qwen25-pd-disagg
+    app.kubernetes.io/component: prefill-service
+    llm-d.ai/role: prefill
+spec:
+  type: ClusterIP
+  selector:
+    llm-d.ai/guide: pd-disaggregation
+    llm-d.ai/role: prefill
+  ports:
+    - name: http-metrics
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+    - name: nixl
+      port: 5600
+      targetPort: 5600
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen25-pd-decode-metrics
+  namespace: llm-d-pd-lab
+  labels:
+    app.kubernetes.io/name: qwen25-pd-disagg
+    app.kubernetes.io/component: decode-service
+    llm-d.ai/role: decode
+spec:
+  type: ClusterIP
+  selector:
+    llm-d.ai/guide: pd-disaggregation
+    llm-d.ai/role: decode
+  ports:
+    - name: sidecar-proxy
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+    - name: vllm-metrics
+      port: 8200
+      targetPort: 8200
+      protocol: TCP
+    - name: sidecar-metrics
+      port: 9091
+      targetPort: 9091
+      protocol: TCP
+    - name: nixl
+      port: 5600
+      targetPort: 5600
+      protocol: TCP

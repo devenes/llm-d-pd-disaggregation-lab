@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-d-pd-lab
+  labels:
+    app.kubernetes.io/name: llm-d-pd-lab
+    app.kubernetes.io/part-of: llm-d-pd-disaggregation-lab

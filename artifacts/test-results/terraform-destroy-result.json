@@ -1,0 +1,22 @@
+{
+  "status": "destroyed",
+  "started_at": "2026-10-27T11:42:17Z",
+  "completed_at": "2026-10-27T11:50:42Z",
+  "project_id": "your-gcp-project-id",
+  "region": "us-west4",
+  "zone": "us-west4-a",
+  "terraform_state_remaining_count": 0,
+  "project_owned_resources_verified_deleted": {
+    "gke_cluster_llm_d_pd_lab_deleted": true,
+    "vpc_llm_d_pd_lab_vpc_deleted": true,
+    "artifact_registry_llm_d_pd_lab_deleted": true,
+    "service_account_llm_d_pd_lab_node_sa_deleted": true
+  },
+  "remaining_shared_or_sibling_resources_in_project": {
+    "gke_clusters": [],
+    "vpcs": [
+      "default"
+    ],
+    "artifact_registries_us_west4": []
+  }
+}

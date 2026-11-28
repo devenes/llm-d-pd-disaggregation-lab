@@ -1,0 +1,463 @@
+{
+  "request_id": "req_689a321a735740d4",
+  "trace_id": "7118056268dc77dd9c739bd96ce8a7cb",
+  "created_at": "2026-10-27T11:37:36.734448402Z",
+  "completed_at": "2026-10-27T11:37:37.486577372Z",
+  "prefill_pod_name": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+  "prefill_node_name": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+  "decode_pod_name": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+  "decode_node_name": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+  "timings": {
+    "ttft_ms": {
+      "value": 85.96,
+      "unit": "ms",
+      "observation_kind": "measured",
+      "source": "pd-observer-api",
+      "explanation": "True Time To First Token: measured arrival of the first non-empty text token chunk at the Observer API."
+    },
+    "prefill_duration_ms": {
+      "value": 34.73,
+      "unit": "ms",
+      "observation_kind": "observed",
+      "source": "llm-d-disagg-sidecar",
+      "explanation": "Remote prefill phase duration observed from the Decode routing sidecar 'prefill' OpenTelemetry span."
+    },
+    "decode_duration_ms": {
+      "value": 694.35,
+      "unit": "ms",
+      "observation_kind": "observed",
+      "source": "llm-d-disagg-sidecar",
+      "explanation": "Local decode phase duration (including NIXL KV pull and token streaming) observed from the 'decode' OpenTelemetry span."
+    },
+    "coordinator_overhead_ms": {
+      "value": 0,
+      "unit": "ms",
+      "observation_kind": "observed",
+      "source": "llm-d-disagg-sidecar",
+      "explanation": "Disaggregation sidecar coordination overhead observed from llm_d.pd_proxy.coordinator_overhead_ms."
+    },
+    "total_duration_ms": {
+      "value": 752.13,
+      "unit": "ms",
+      "observation_kind": "measured",
+      "source": "pd-observer-api",
+      "explanation": "End-to-end request duration measured by the Observer API."
+    },
+    "mean_itl_ms": {
+      "value": 21.48,
+      "unit": "ms",
+      "observation_kind": "derived",
+      "source": "pd-observer-api",
+      "explanation": "Mean inter-token latency derived from consecutive streamed token arrival timestamps."
+    }
+  },
+  "lifecycle_stages": [
+    {
+      "index": 1,
+      "stage_id": "request_received",
+      "status": "completed",
+      "start_offset_ms": 0,
+      "duration_ms": 18.63,
+      "position_basis": "measured_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 2,
+      "stage_id": "gateway_forwarded",
+      "status": "completed",
+      "start_offset_ms": 18.63,
+      "duration_ms": 1.07,
+      "position_basis": "measured_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 3,
+      "stage_id": "epp_routing_profile",
+      "status": "completed",
+      "start_offset_ms": 19.93,
+      "duration_ms": 0.57,
+      "position_basis": "observed_span_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 4,
+      "stage_id": "decode_endpoint_selected",
+      "status": "completed",
+      "start_offset_ms": 20.21,
+      "duration_ms": 0.09,
+      "position_basis": "observed_span_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 5,
+      "stage_id": "prefill_endpoint_selected",
+      "status": "completed",
+      "start_offset_ms": 20.33,
+      "duration_ms": 0.08,
+      "position_basis": "observed_span_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 6,
+      "stage_id": "prefill_execution",
+      "status": "completed",
+      "start_offset_ms": 21.33,
+      "duration_ms": 34.73,
+      "position_basis": "observed_span_offset",
+      "measurement_window": null,
+      "observation_kind": "observed"
+    },
+    {
+      "index": 7,
+      "stage_id": "kv_cache_transfer",
+      "status": "completed",
+      "start_offset_ms": null,
+      "duration_ms": null,
+      "position_basis": "inferred_between_prefill_and_decode",
+      "measurement_window": "2026-10-27T11:37:36.734587655Z -> 2026-10-27T11:37:37.486578319Z",
+      "observation_kind": "aggregate"
+    },
+    {
+      "index": 8,
+      "stage_id": "decode_kv_access",
+      "status": "completed",
+      "start_offset_ms": 56.11,
+      "duration_ms": null,
+      "position_basis": "observed_span_offset",
+      "measurement_window": null,
+      "observation_kind": "aggregate"
+    },
+    {
+      "index": 9,
+      "stage_id": "decode_execution_start",
+      "status": "completed",
+      "start_offset_ms": 56.11,
+      "duration_ms": 29.85,
+      "position_basis": "measured_offset",
+      "measurement_window": null,
+      "observation_kind": "measured"
+    },
+    {
+      "index": 10,
+      "stage_id": "token_streaming",
+      "status": "completed",
+      "start_offset_ms": 85.96,
+      "duration_ms": 666.09,
+      "position_basis": "measured_offset",
+      "measurement_window": null,
+      "observation_kind": "measured"
+    },
+    {
+      "index": 11,
+      "stage_id": "request_completion",
+      "status": "completed",
+      "start_offset_ms": 752.13,
+      "duration_ms": null,
+      "position_basis": "milestone_offset",
+      "measurement_window": null,
+      "observation_kind": "measured"
+    }
+  ],
+  "milestone_events": [
+    {
+      "seq": null,
+      "event_type": "request.accepted",
+      "timestamp": "2026-10-27T11:37:36.734448402Z",
+      "elapsed_ms": 0,
+      "span_start_ms": null,
+      "duration_ms": null,
+      "component": "observer-api",
+      "role": "client",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "gateway.forwarded",
+      "timestamp": "2026-10-27T11:37:36.753079325Z",
+      "elapsed_ms": 18.63,
+      "span_start_ms": 0,
+      "duration_ms": 18.61,
+      "component": "gateway-proxy",
+      "role": "gateway",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "routing.started",
+      "timestamp": "2026-10-27T11:37:36.754375Z",
+      "elapsed_ms": 19.93,
+      "span_start_ms": 19.93,
+      "duration_ms": 0.57,
+      "component": "epp",
+      "role": "router",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "endpoint.selected",
+      "timestamp": "2026-10-27T11:37:36.754943Z",
+      "elapsed_ms": 20.49,
+      "span_start_ms": 20.21,
+      "duration_ms": 0.28,
+      "component": "epp",
+      "role": "decode",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "prefill.started",
+      "timestamp": "2026-10-27T11:37:36.755779Z",
+      "elapsed_ms": 21.33,
+      "span_start_ms": 21.33,
+      "duration_ms": null,
+      "component": "prefill-worker",
+      "role": "prefill",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "prefill.completed",
+      "timestamp": "2026-10-27T11:37:36.790508Z",
+      "elapsed_ms": 56.06,
+      "span_start_ms": 21.33,
+      "duration_ms": 34.73,
+      "component": "prefill-worker",
+      "role": "prefill",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "nixl.transfer.window",
+      "timestamp": null,
+      "elapsed_ms": null,
+      "span_start_ms": null,
+      "duration_ms": null,
+      "component": "nixl-transfer",
+      "role": "transfer",
+      "observation_kind": "aggregate"
+    },
+    {
+      "seq": null,
+      "event_type": "decode.started",
+      "timestamp": "2026-10-27T11:37:36.790555Z",
+      "elapsed_ms": 56.11,
+      "span_start_ms": 56.11,
+      "duration_ms": null,
+      "component": "decode-worker",
+      "role": "decode",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "model.request.started",
+      "timestamp": "2026-10-27T11:37:36.793995791Z",
+      "elapsed_ms": 59.55,
+      "span_start_ms": null,
+      "duration_ms": null,
+      "component": "decode-sidecar",
+      "role": "decode-sidecar",
+      "observation_kind": "measured"
+    },
+    {
+      "seq": null,
+      "event_type": "model.first_token",
+      "timestamp": "2026-10-27T11:37:36.820425662Z",
+      "elapsed_ms": 85.98,
+      "span_start_ms": 56.11,
+      "duration_ms": 29.87,
+      "component": "decode-worker",
+      "role": "decode",
+      "observation_kind": "measured"
+    },
+    {
+      "seq": null,
+      "event_type": "model.stream.completed",
+      "timestamp": "2026-10-27T11:37:37.486500497Z",
+      "elapsed_ms": 752.05,
+      "span_start_ms": 85.96,
+      "duration_ms": 666.09,
+      "component": "decode-worker",
+      "role": "decode",
+      "observation_kind": "observed"
+    },
+    {
+      "seq": null,
+      "event_type": "request.completed",
+      "timestamp": "2026-10-27T11:37:37.486577372Z",
+      "elapsed_ms": 752.13,
+      "span_start_ms": null,
+      "duration_ms": null,
+      "component": "observer-api",
+      "role": "client",
+      "observation_kind": "measured"
+    },
+    {
+      "seq": null,
+      "event_type": "trace.enriched",
+      "timestamp": "2026-10-27T11:37:37.726549769Z",
+      "elapsed_ms": 992.1,
+      "span_start_ms": null,
+      "duration_ms": null,
+      "component": "otel-collector",
+      "role": "telemetry",
+      "observation_kind": "observed"
+    }
+  ],
+  "trace_spans": [
+    {
+      "operation_name": "observer.infer",
+      "service_name": "pd-observer-api",
+      "start_offset_ms": 0,
+      "duration_ms": 769.7
+    },
+    {
+      "operation_name": "request",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 19.7,
+      "duration_ms": 732.08
+    },
+    {
+      "operation_name": "request_orchestration",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 19.93,
+      "duration_ms": 0.57
+    },
+    {
+      "operation_name": "tokenize",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.05,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "pick_disagg_profile",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.19,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "run_scheduler_profile",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.21,
+      "duration_ms": 0.09
+    },
+    {
+      "operation_name": "filter_endpoints",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.22,
+      "duration_ms": 0.03
+    },
+    {
+      "operation_name": "scoring",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.26,
+      "duration_ms": 0.02
+    },
+    {
+      "operation_name": "scorer.active-request-scorer",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.27,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "pick_endpoints",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.29,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "pick_disagg_profile",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.32,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "run_scheduler_profile",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.33,
+      "duration_ms": 0.08
+    },
+    {
+      "operation_name": "filter_endpoints",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.34,
+      "duration_ms": 0.03
+    },
+    {
+      "operation_name": "filter_prefix_cache_affinity",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.35,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "scoring",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.37,
+      "duration_ms": 0.03
+    },
+    {
+      "operation_name": "scorer.token-load-scorer",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.38,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "pick_endpoints",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.41,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "pick_disagg_profile",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.42,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "prepare_disaggregation",
+      "service_name": "llm-d-router/epp",
+      "start_offset_ms": 20.48,
+      "duration_ms": 0.01
+    },
+    {
+      "operation_name": "POST /v1/chat/completions",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 21.24,
+      "duration_ms": 729.24
+    },
+    {
+      "operation_name": "forward_request",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 21.26,
+      "duration_ms": 729.2
+    },
+    {
+      "operation_name": "prefill",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 21.33,
+      "duration_ms": 34.73
+    },
+    {
+      "operation_name": "HTTP POST",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 21.37,
+      "duration_ms": 34.68
+    },
+    {
+      "operation_name": "decode",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 56.11,
+      "duration_ms": 694.35
+    },
+    {
+      "operation_name": "HTTP POST",
+      "service_name": "llm-d-disagg-sidecar",
+      "start_offset_ms": 56.15,
+      "duration_ms": 694.27
+    }
+  ]
+}

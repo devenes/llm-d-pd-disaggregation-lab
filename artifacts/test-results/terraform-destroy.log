@@ -1,0 +1,127 @@
+google_compute_router_nat.nat: Destroying... [id=your-gcp-project-id/us-west4/llm-d-pd-lab-router/llm-d-pd-lab-nat]
+google_artifact_registry_repository.pd_lab: Destroying... [id=projects/your-gcp-project-id/locations/us-west4/repositories/llm-d-pd-lab]
+google_compute_firewall.allow_internal: Destroying... [id=projects/your-gcp-project-id/global/firewalls/llm-d-pd-lab-allow-internal]
+google_container_node_pool.system_pool: Destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/system-pool]
+google_container_node_pool.prefill_pool: Destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/prefill-pool]
+google_container_node_pool.decode_pool: Destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/decode-pool]
+google_artifact_registry_repository.pd_lab: Destruction complete after 2s
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 00m10s elapsed]
+google_compute_firewall.allow_internal: Still destroying... [id=projects/your-gcp-project-id/global/firewalls/llm-d-pd-lab-allow-internal, 00m10s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 00m10s elapsed]
+google_compute_router_nat.nat: Still destroying... [id=your-gcp-project-id/us-west4/llm-d-pd-lab-router/llm-d-pd-lab-nat, 00m10s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 00m10s elapsed]
+google_compute_firewall.allow_internal: Destruction complete after 12s
+google_compute_router_nat.nat: Destruction complete after 13s
+google_compute_router.router: Destroying... [id=projects/your-gcp-project-id/regions/us-west4/routers/llm-d-pd-lab-router]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 00m20s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 00m20s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 00m20s elapsed]
+google_compute_router.router: Still destroying... [id=projects/your-gcp-project-id/regions/us-west4/routers/llm-d-pd-lab-router, 00m10s elapsed]
+google_compute_router.router: Destruction complete after 12s
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 00m30s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 00m30s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 00m30s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 00m40s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 00m40s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 00m40s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 00m50s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 00m50s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 00m50s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 01m00s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 01m00s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m00s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m10s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 01m10s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 01m10s elapsed]
+google_container_node_pool.system_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/system-pool, 01m20s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m20s elapsed]
+google_container_node_pool.prefill_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...rs/llm-d-pd-lab/nodePools/prefill-pool, 01m20s elapsed]
+google_container_node_pool.system_pool: Destruction complete after 1m24s
+google_container_node_pool.prefill_pool: Destruction complete after 1m25s
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m30s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m40s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 01m50s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 02m00s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 02m10s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 02m20s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 02m30s elapsed]
+google_container_node_pool.decode_pool: Still destroying... [id=projects/your-gcp-project-id/locations/us-w...ers/llm-d-pd-lab/nodePools/decode-pool, 02m40s elapsed]
+google_container_node_pool.decode_pool: Destruction complete after 2m46s
+google_container_cluster.primary: Destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 00m10s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 00m20s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 00m30s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 00m40s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 00m50s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m01s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m11s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m21s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m31s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m41s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 01m51s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m01s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m11s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m21s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m31s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m41s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 02m51s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m01s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m11s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m21s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m31s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m41s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 03m51s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m01s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m11s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m21s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m31s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m41s elapsed]
+google_container_cluster.primary: Still destroying... [id=projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab, 04m51s elapsed]
+google_container_cluster.primary: Destruction complete after 4m51s
+google_project_iam_member.node_sa_roles["roles/monitoring.metricWriter"]: Destroying... [id=your-gcp-project-id/roles/monitoring.metricWriter/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/stackdriver.resourceMetadata.writer"]: Destroying... [id=your-gcp-project-id/roles/stackdriver.resourceMetadata.writer/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/cloudtrace.agent"]: Destroying... [id=your-gcp-project-id/roles/cloudtrace.agent/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/container.defaultNodeServiceAccount"]: Destroying... [id=your-gcp-project-id/roles/container.defaultNodeServiceAccount/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/logging.logWriter"]: Destroying... [id=your-gcp-project-id/roles/logging.logWriter/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/artifactregistry.reader"]: Destroying... [id=your-gcp-project-id/roles/artifactregistry.reader/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_project_iam_member.node_sa_roles["roles/monitoring.viewer"]: Destroying... [id=your-gcp-project-id/roles/monitoring.viewer/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_compute_subnetwork.nodes: Destroying... [id=projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes]
+google_compute_subnetwork.nodes: Still destroying... [id=projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/cloudtrace.agent"]: Still destroying... [id=your-gcp-project-id/roles/cloudtrace.agent/...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/monitoring.metricWriter"]: Still destroying... [id=your-gcp-project-id/roles/monitoring.metric...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/logging.logWriter"]: Still destroying... [id=your-gcp-project-id/roles/logging.logWriter...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/stackdriver.resourceMetadata.writer"]: Still destroying... [id=your-gcp-project-id/roles/stackdriver.resou...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/artifactregistry.reader"]: Still destroying... [id=your-gcp-project-id/roles/artifactregistry....nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/container.defaultNodeServiceAccount"]: Still destroying... [id=your-gcp-project-id/roles/container.default...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/monitoring.viewer"]: Still destroying... [id=your-gcp-project-id/roles/monitoring.viewer...nes-turan-demo.iam.gserviceaccount.com, 00m10s elapsed]
+google_project_iam_member.node_sa_roles["roles/stackdriver.resourceMetadata.writer"]: Destruction complete after 10s
+google_project_iam_member.node_sa_roles["roles/cloudtrace.agent"]: Destruction complete after 10s
+google_project_iam_member.node_sa_roles["roles/monitoring.metricWriter"]: Destruction complete after 11s
+google_project_iam_member.node_sa_roles["roles/container.defaultNodeServiceAccount"]: Destruction complete after 11s
+google_project_iam_member.node_sa_roles["roles/logging.logWriter"]: Destruction complete after 12s
+google_project_iam_member.node_sa_roles["roles/artifactregistry.reader"]: Destruction complete after 12s
+google_project_iam_member.node_sa_roles["roles/monitoring.viewer"]: Destruction complete after 13s
+google_service_account.node_sa: Destroying... [id=projects/your-gcp-project-id/serviceAccounts/llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com]
+google_service_account.node_sa: Destruction complete after 1s
+google_compute_subnetwork.nodes: Still destroying... [id=projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes, 00m20s elapsed]
+google_compute_subnetwork.nodes: Destruction complete after 24s
+google_compute_network.vpc: Destroying... [id=projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc]
+google_compute_network.vpc: Still destroying... [id=projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc, 00m10s elapsed]
+google_compute_network.vpc: Still destroying... [id=projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc, 00m20s elapsed]
+google_compute_network.vpc: Destruction complete after 23s
+google_project_service.required["logging.googleapis.com"]: Destroying... [id=your-gcp-project-id/logging.googleapis.com]
+google_project_service.required["cloudtrace.googleapis.com"]: Destroying... [id=your-gcp-project-id/cloudtrace.googleapis.com]
+google_project_service.required["artifactregistry.googleapis.com"]: Destroying... [id=your-gcp-project-id/artifactregistry.googleapis.com]
+google_project_service.required["container.googleapis.com"]: Destroying... [id=your-gcp-project-id/container.googleapis.com]
+google_project_service.required["monitoring.googleapis.com"]: Destroying... [id=your-gcp-project-id/monitoring.googleapis.com]
+google_project_service.required["iam.googleapis.com"]: Destroying... [id=your-gcp-project-id/iam.googleapis.com]
+google_project_service.required["compute.googleapis.com"]: Destroying... [id=your-gcp-project-id/compute.googleapis.com]
+google_project_service.required["compute.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["container.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["artifactregistry.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["logging.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["cloudtrace.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["iam.googleapis.com"]: Destruction complete after 0s
+google_project_service.required["monitoring.googleapis.com"]: Destruction complete after 0s
+
+Apply complete! Resources: 0 added, 0 changed, 25 destroyed.

@@ -1,0 +1,103 @@
+{
+  "verified_at": "2026-10-27T11:38:16.404403+00:00",
+  "project_id": "your-gcp-project-id",
+  "region": "us-west4",
+  "zone": "us-west4-a",
+  "cluster_name": "llm-d-pd-lab",
+  "namespace": "llm-d-pd-lab",
+  "deployed_versions": {
+    "gke_version": "1.36.4-gke.2046003",
+    "lws_and_disaggregatedset_controller": "v1.0.0",
+    "gaie_inference_pool_crd": "v1.6.2",
+    "llm_d_router_epp": "ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0",
+    "llm_d_disagg_sidecar": "ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0",
+    "vllm_and_nixl": "vllm/vllm-openai-cpu:v0.31.0 + nixl==1.5.1 (OpenUCX TCP)",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "observability": "otel-collector 0.114.0, jaeger 1.62.0, prometheus v2.55.1"
+  },
+  "automated_checks": {
+    "backend_go_fmt_vet_race_tests": "PASS (11 packages)",
+    "frontend_typecheck_lint_vitest_build": "PASS (5 unit test suites)",
+    "playwright_e2e_live_suite": "PASS (2 E2E suites, 12 scenarios)",
+    "docker_compose_smoke_test": "PASS",
+    "helm_render_and_k8s_manifest_validation": "PASS (20/20 invariants)",
+    "terraform_fmt_validate_plan": "PASS (0 drift)",
+    "markdown_links_consistency": "PASS (all relative links verified on disk)"
+  },
+  "live_gke_verification": {
+    "disaggregated_set_ready": true,
+    "distinct_nodes_verified": true,
+    "prefill_pod": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+    "prefill_node": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+    "decode_pod": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+    "decode_node": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+    "nixl_delta_during_verify_live": {
+      "transfer_count_delta": 15,
+      "bytes_transferred_delta": 11796480,
+      "xfer_time_seconds_delta": 0.0649,
+      "failed_transfers_total": 0,
+      "external_prefix_cache_hits_total": 8114
+    },
+    "safe_failure_rejection": {
+      "invalid_model_http_status": 400,
+      "max_tokens_exceeded_http_status": 400,
+      "ssrf_upstream_override_http_status": 400,
+      "all_rejected_safely": true
+    }
+  },
+  "timeline_lifecycle_verification": {
+    "request_id": "req_689a321a735740d4",
+    "trace_id": "7118056268dc77dd9c739bd96ce8a7cb",
+    "chronological_monotonic_events": true,
+    "kv_cache_transfer_stage_start_offset_ms": null,
+    "kv_cache_transfer_stage_duration_ms": null,
+    "kv_cache_transfer_position_basis": "inferred_between_prefill_and_decode",
+    "kv_cache_transfer_measurement_window": "2026-10-27T11:37:36.734587655Z -> 2026-10-27T11:37:37.486578319Z",
+    "request_completion_stage_duration_ms": null,
+    "request_completion_position_basis": "milestone_offset",
+    "total_duration_ms_in_summary": 752.13,
+    "correlated_otel_span_count": 25
+  },
+  "known_limitations": [
+    "Upstream vLLM NixlConnector exposes worker-level Prometheus counters/histograms rather than per-request OpenTelemetry spans; per-request transfer spans are marked unavailable and Stage 7 uses scrape-window aggregate deltas.",
+    "OpenTelemetry spans originate from three distinct pods across separate GKE nodes; sub-millisecond clock skew is bounded by Google Cloud NTP synchronization."
+  ],
+  "teardown_verification": {
+    "k8s_workload_cleanup": {
+      "timestamp": "2026-10-27T11:41:38.215956+00:00",
+      "cluster_name": "llm-d-pd-lab",
+      "namespace": "llm-d-pd-lab",
+      "helm_release_uninstalled": "llm-d-router",
+      "pre_cleanup_pods_in_namespace": 8,
+      "post_cleanup_pods_in_namespace": 0,
+      "namespace_deleted": true,
+      "status": "completed"
+    },
+    "terraform_destroy_plan_resources": 25,
+    "terraform_destroy_ownership_verified": true,
+    "terraform_destroy_result": {
+      "status": "destroyed",
+      "started_at": "2026-10-27T11:42:17Z",
+      "completed_at": "2026-10-27T11:50:42Z",
+      "project_id": "your-gcp-project-id",
+      "region": "us-west4",
+      "zone": "us-west4-a",
+      "terraform_state_remaining_count": 0,
+      "project_owned_resources_verified_deleted": {
+        "gke_cluster_llm_d_pd_lab_deleted": true,
+        "vpc_llm_d_pd_lab_vpc_deleted": true,
+        "artifact_registry_llm_d_pd_lab_deleted": true,
+        "service_account_llm_d_pd_lab_node_sa_deleted": true
+      },
+      "remaining_shared_or_sibling_resources_in_project": {
+        "gke_clusters": [],
+        "vpcs": [
+          "default"
+        ],
+        "artifact_registries_us_west4": []
+      }
+    },
+    "compute_instances_remaining": 0,
+    "compute_disks_remaining": 0
+  }
+}

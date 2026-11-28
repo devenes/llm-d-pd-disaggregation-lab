@@ -1,0 +1,58 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-pd-lab-internal-and-telemetry
+  namespace: llm-d-pd-lab
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: telemetry
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 4317
+        - protocol: TCP
+          port: 4318
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 14269
+        - protocol: TCP
+          port: 16686
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-pd-model-server-and-nixl
+  namespace: llm-d-pd-lab
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: model-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8200
+        - protocol: TCP
+          port: 9091
+        - protocol: TCP
+          port: 5600
+        - protocol: TCP
+          port: 5556
+        - protocol: TCP
+          port: 5559
+    - ports:
+        # Allow UCX dynamic TCP socket ports between prefill and decode workers within the cluster
+        - protocol: TCP
+          port: 30000
+          endPort: 65535

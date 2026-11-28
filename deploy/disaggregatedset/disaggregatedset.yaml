@@ -1,0 +1,402 @@
+apiVersion: disaggregatedset.x-k8s.io/v1
+kind: DisaggregatedSet
+metadata:
+  name: qwen25-pd-disagg
+  namespace: llm-d-pd-lab
+  labels:
+    app.kubernetes.io/name: qwen25-pd-disagg
+    app.kubernetes.io/component: disaggregatedset
+    app.kubernetes.io/part-of: llm-d-pd-disaggregation-lab
+spec:
+  roles:
+  - name: prefill
+    spec:
+      replicas: 1
+      rolloutStrategy:
+        type: RollingUpdate
+        rollingUpdateConfiguration:
+          maxUnavailable: 1
+          maxSurge: 1
+      leaderWorkerTemplate:
+        size: 1
+        restartPolicy: RecreateGroupOnPodRestart
+        workerTemplate:
+          metadata:
+            labels:
+              app.kubernetes.io/name: qwen25-pd-disagg
+              app.kubernetes.io/component: model-server
+              llm-d.ai/inference-serving: 'true'
+              llm-d.ai/guide: pd-disaggregation
+              llm-d.ai/role: prefill
+              llm-d.ai/pd-role: prefill
+              llm-d.ai/model: qwen2-5-0-5b-instruct
+          spec:
+            nodeSelector:
+              llm-d.ai/pd-role: prefill
+            affinity:
+              podAntiAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      llm-d.ai/role: decode
+                  topologyKey: kubernetes.io/hostname
+            terminationGracePeriodSeconds: 60
+            containers:
+            - name: vllm
+              image: us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1
+              imagePullPolicy: Always
+              command:
+              - vllm
+              - serve
+              args:
+              - Qwen/Qwen2.5-0.5B-Instruct
+              - --host=0.0.0.0
+              - --port=8000
+              - --enable-scale-out
+              - --enable-prefix-caching
+              - --disable-hybrid-kv-cache-manager
+              - --disable-access-log-for-endpoints=/health,/metrics,/v1/models
+              - --max_model_len=2048
+              - --max-num-seqs=8
+              - --block-size=64
+              - --kv-transfer-config
+              - '{"kv_connector":"NixlConnector","kv_role":"kv_producer","kv_buffer_device":"cpu","kv_connector_extra_config":{"backends":["UCX"]}}'
+              - --kv-events-config
+              - '{"enable_kv_cache_events":true,"publisher":"zmq","endpoint":"$(KV_EVENTS_ENDPOINT)","replay_endpoint":"$(KV_EVENTS_REPLAY_ENDPOINT)","topic":"kv@$(POD_IP):$(POD_PORT)@Qwen/Qwen2.5-0.5B-Instruct"}'
+              - --shutdown-timeout=30
+              env:
+              - name: POD_IP
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
+              - name: NODE_NAME
+                valueFrom:
+                  fieldRef:
+                    fieldPath: spec.nodeName
+              - name: POD_PORT
+                value: '8000'
+              - name: VLLM_NIXL_SIDE_CHANNEL_HOST
+                value: $(POD_IP)
+              - name: VLLM_NIXL_SIDE_CHANNEL_PORT
+                value: '5600'
+              - name: UCX_TLS
+                value: tcp,sm,self
+              - name: UCX_SOCKADDR_TLS_PRIORITY
+                value: sockcm
+              - name: UCX_NET_DEVICES
+                value: all
+              - name: KV_EVENTS_ENDPOINT
+                value: tcp://*:5556
+              - name: KV_EVENTS_REPLAY_ENDPOINT
+                value: tcp://*:5559
+              - name: DO_NOT_TRACK
+                value: '1'
+              - name: VLLM_CPU_KVCACHE_SPACE
+                value: '4'
+              - name: VLLM_CPU_NUM_OF_RESERVED_CPU
+                value: '1'
+              - name: HF_HOME
+                value: /var/cache/huggingface
+              ports:
+              - name: modelserver
+                containerPort: 8000
+                protocol: TCP
+              - name: nixl
+                containerPort: 5600
+                protocol: TCP
+              - name: kv-events
+                containerPort: 5556
+                protocol: TCP
+              - name: kv-replay
+                containerPort: 5559
+                protocol: TCP
+              livenessProbe:
+                httpGet:
+                  path: /health
+                  port: 8000
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 3
+              readinessProbe:
+                httpGet:
+                  path: /v1/models
+                  port: 8000
+                periodSeconds: 5
+                timeoutSeconds: 3
+                failureThreshold: 3
+              startupProbe:
+                httpGet:
+                  path: /v1/models
+                  port: 8000
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 90
+              securityContext:
+                allowPrivilegeEscalation: false
+                seccompProfile:
+                  type: Unconfined
+                capabilities:
+                  add:
+                  - SYS_NICE
+              resources:
+                requests:
+                  cpu: '12'
+                  memory: 20Gi
+                limits:
+                  cpu: '18'
+                  memory: 36Gi
+              volumeMounts:
+              - name: hf-cache
+                mountPath: /var/cache/huggingface
+              - name: dshm
+                mountPath: /dev/shm
+              - name: torch-compile-cache
+                mountPath: /.cache
+              - name: triton-cache
+                mountPath: /.triton
+              - name: vllm-config
+                mountPath: /.config
+            volumes:
+            - name: hf-cache
+              hostPath:
+                path: /var/cache/huggingface
+                type: DirectoryOrCreate
+            - name: dshm
+              emptyDir:
+                medium: Memory
+                sizeLimit: 4Gi
+            - name: torch-compile-cache
+              emptyDir: {}
+            - name: triton-cache
+              emptyDir: {}
+            - name: vllm-config
+              emptyDir: {}
+  - name: decode
+    spec:
+      replicas: 1
+      rolloutStrategy:
+        type: RollingUpdate
+        rollingUpdateConfiguration:
+          maxUnavailable: 1
+          maxSurge: 1
+      leaderWorkerTemplate:
+        size: 1
+        restartPolicy: RecreateGroupOnPodRestart
+        workerTemplate:
+          metadata:
+            labels:
+              app.kubernetes.io/name: qwen25-pd-disagg
+              app.kubernetes.io/component: model-server
+              llm-d.ai/inference-serving: 'true'
+              llm-d.ai/guide: pd-disaggregation
+              llm-d.ai/role: decode
+              llm-d.ai/pd-role: decode
+              llm-d.ai/model: qwen2-5-0-5b-instruct
+          spec:
+            nodeSelector:
+              llm-d.ai/pd-role: decode
+            affinity:
+              podAntiAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      llm-d.ai/role: prefill
+                  topologyKey: kubernetes.io/hostname
+            terminationGracePeriodSeconds: 60
+            initContainers:
+            - name: routing-proxy
+              restartPolicy: Always
+              image: ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0
+              imagePullPolicy: IfNotPresent
+              args:
+              - --port=8000
+              - --model-server-port=8200
+              - --kv-connector=nixlv2
+              - --secure-serving=false
+              - --tracing=true
+              - --metrics-port=9091
+              - --zap-log-level=debug
+              env:
+              - name: POD_IP
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
+              - name: OTEL_SERVICE_NAME
+                value: llm-d-disagg-sidecar
+              - name: OTEL_EXPORTER_OTLP_ENDPOINT
+                value: http://otel-collector.llm-d-pd-lab.svc.cluster.local:4317
+              - name: OTEL_EXPORTER_OTLP_INSECURE
+                value: 'true'
+              - name: OTEL_TRACES_SAMPLER
+                value: parentbased_traceidratio
+              - name: OTEL_TRACES_SAMPLER_ARG
+                value: '1.0'
+              ports:
+              - name: proxy
+                containerPort: 8000
+                protocol: TCP
+              - name: proxy-metrics
+                containerPort: 9091
+                protocol: TCP
+              readinessProbe:
+                httpGet:
+                  path: /health
+                  port: 8000
+                periodSeconds: 5
+                timeoutSeconds: 3
+                failureThreshold: 3
+              startupProbe:
+                httpGet:
+                  path: /health
+                  port: 8000
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 90
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65532
+                capabilities:
+                  drop:
+                  - ALL
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 256Mi
+                limits:
+                  cpu: '1'
+                  memory: 512Mi
+            containers:
+            - name: vllm
+              image: us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1
+              imagePullPolicy: Always
+              command:
+              - vllm
+              - serve
+              args:
+              - Qwen/Qwen2.5-0.5B-Instruct
+              - --host=0.0.0.0
+              - --port=8200
+              - --enable-scale-out
+              - --enable-prefix-caching
+              - --disable-hybrid-kv-cache-manager
+              - --disable-access-log-for-endpoints=/health,/metrics,/v1/models
+              - --max_model_len=2048
+              - --max-num-seqs=8
+              - --block-size=64
+              - --kv-transfer-config
+              - '{"kv_connector":"NixlConnector","kv_role":"kv_consumer","kv_buffer_device":"cpu","kv_connector_extra_config":{"backends":["UCX"]}}'
+              - --kv-events-config
+              - '{"enable_kv_cache_events":true,"publisher":"zmq","endpoint":"$(KV_EVENTS_ENDPOINT)","replay_endpoint":"$(KV_EVENTS_REPLAY_ENDPOINT)","topic":"kv@$(POD_IP):8000@Qwen/Qwen2.5-0.5B-Instruct"}'
+              - --shutdown-timeout=30
+              env:
+              - name: POD_IP
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
+              - name: NODE_NAME
+                valueFrom:
+                  fieldRef:
+                    fieldPath: spec.nodeName
+              - name: POD_PORT
+                value: '8200'
+              - name: VLLM_NIXL_SIDE_CHANNEL_HOST
+                value: $(POD_IP)
+              - name: VLLM_NIXL_SIDE_CHANNEL_PORT
+                value: '5600'
+              - name: UCX_TLS
+                value: tcp,sm,self
+              - name: UCX_SOCKADDR_TLS_PRIORITY
+                value: sockcm
+              - name: UCX_NET_DEVICES
+                value: all
+              - name: KV_EVENTS_ENDPOINT
+                value: tcp://*:5556
+              - name: KV_EVENTS_REPLAY_ENDPOINT
+                value: tcp://*:5559
+              - name: DO_NOT_TRACK
+                value: '1'
+              - name: VLLM_CPU_KVCACHE_SPACE
+                value: '4'
+              - name: VLLM_CPU_NUM_OF_RESERVED_CPU
+                value: '1'
+              - name: HF_HOME
+                value: /var/cache/huggingface
+              ports:
+              - name: vllm-internal
+                containerPort: 8200
+                protocol: TCP
+              - name: nixl
+                containerPort: 5600
+                protocol: TCP
+              - name: kv-events
+                containerPort: 5556
+                protocol: TCP
+              - name: kv-replay
+                containerPort: 5559
+                protocol: TCP
+              livenessProbe:
+                httpGet:
+                  path: /health
+                  port: 8200
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 3
+              readinessProbe:
+                httpGet:
+                  path: /v1/models
+                  port: 8200
+                periodSeconds: 5
+                timeoutSeconds: 3
+                failureThreshold: 3
+              startupProbe:
+                httpGet:
+                  path: /v1/models
+                  port: 8200
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 90
+              securityContext:
+                allowPrivilegeEscalation: false
+                seccompProfile:
+                  type: Unconfined
+                capabilities:
+                  add:
+                  - SYS_NICE
+              resources:
+                requests:
+                  cpu: '12'
+                  memory: 20Gi
+                limits:
+                  cpu: '18'
+                  memory: 36Gi
+              volumeMounts:
+              - name: hf-cache
+                mountPath: /var/cache/huggingface
+              - name: dshm
+                mountPath: /dev/shm
+              - name: torch-compile-cache
+                mountPath: /.cache
+              - name: triton-cache
+                mountPath: /.triton
+              - name: vllm-config
+                mountPath: /.config
+            volumes:
+            - name: hf-cache
+              hostPath:
+                path: /var/cache/huggingface
+                type: DirectoryOrCreate
+            - name: dshm
+              emptyDir:
+                medium: Memory
+                sizeLimit: 4Gi
+            - name: torch-compile-cache
+              emptyDir: {}
+            - name: triton-cache
+              emptyDir: {}
+            - name: vllm-config
+              emptyDir: {}

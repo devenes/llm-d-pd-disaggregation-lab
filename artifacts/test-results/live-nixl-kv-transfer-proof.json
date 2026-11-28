@@ -1,0 +1,170 @@
+{
+  "verified_at": "2026-10-27T11:37:16.426260599Z",
+  "cluster_name": "llm-d-pd-lab",
+  "namespace": "llm-d-pd-lab",
+  "disaggregated_set": {
+    "name": "qwen25-pd-disagg",
+    "namespace": "llm-d-pd-lab",
+    "api_version": "disaggregatedset.x-k8s.io/v1",
+    "kind": "DisaggregatedSet",
+    "roles": [
+      "prefill",
+      "decode"
+    ],
+    "ready": true,
+    "observation_kind": "observed",
+    "detail": "DisaggregatedSet queried from Kubernetes API"
+  },
+  "leader_worker_sets": [
+    {
+      "name": "qwen25-pd-disagg-0-c1c08aea-decode",
+      "role": "decode",
+      "replicas": 1,
+      "ready_replicas": 1,
+      "owner_disaggregated_set": "qwen25-pd-disagg",
+      "ready": true,
+      "observation_kind": "observed"
+    },
+    {
+      "name": "qwen25-pd-disagg-0-c1c08aea-prefill",
+      "role": "prefill",
+      "replicas": 1,
+      "ready_replicas": 1,
+      "owner_disaggregated_set": "qwen25-pd-disagg",
+      "ready": true,
+      "observation_kind": "observed"
+    }
+  ],
+  "placement": {
+    "distinct_nodes_verified": true,
+    "prefill_pod": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+    "prefill_pod_ip": "10.24.2.8",
+    "prefill_node": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+    "prefill_machine_type": "c3-standard-22",
+    "decode_pod": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+    "decode_pod_ip": "10.24.0.14",
+    "decode_node": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+    "decode_machine_type": "c3-standard-22",
+    "observation_kind": "observed",
+    "explanation": "Prefill and Decode worker Pods are scheduled onto distinct physical Kubernetes nodes via nodeSelector (llm-d.ai/pd-role) and required podAntiAffinity."
+  },
+  "nixl_before": {
+    "observation_kind": "aggregate",
+    "source": "decode-vllm (:8200/metrics) & prefill-vllm (:8000/metrics)",
+    "kv_connector": "NixlConnector",
+    "sidecar_connector": "nixlv2",
+    "transport_backend": "UCX TCP over Pod network (DRAM-to-DRAM)",
+    "transfer_count_total": 91,
+    "bytes_transferred_total": 104595456,
+    "mean_transfer_bytes": 1149401,
+    "xfer_time_seconds_sum": 0.2914,
+    "mean_xfer_time_ms": 3.2,
+    "post_time_seconds_sum": 0.0092,
+    "mean_post_time_ms": 0.1,
+    "failed_transfers_total": 0,
+    "expired_reqs_total": 1,
+    "external_prefix_cache_hits_total": 7305,
+    "external_prefix_cache_queries_total": 7305
+  },
+  "nixl_after": {
+    "observation_kind": "aggregate",
+    "source": "decode-vllm (:8200/metrics) & prefill-vllm (:8000/metrics)",
+    "kv_connector": "NixlConnector",
+    "sidecar_connector": "nixlv2",
+    "transport_backend": "UCX TCP over Pod network (DRAM-to-DRAM)",
+    "transfer_count_total": 106,
+    "bytes_transferred_total": 116391936,
+    "mean_transfer_bytes": 1098037,
+    "xfer_time_seconds_sum": 0.3563,
+    "mean_xfer_time_ms": 3.36,
+    "post_time_seconds_sum": 0.0107,
+    "mean_post_time_ms": 0.1,
+    "failed_transfers_total": 0,
+    "expired_reqs_total": 1,
+    "external_prefix_cache_hits_total": 8114,
+    "external_prefix_cache_queries_total": 8114
+  },
+  "nixl_delta": {
+    "transfer_count_delta": 15,
+    "bytes_transferred_delta": 11796480,
+    "xfer_time_seconds_delta": 0.0649,
+    "failed_transfers_total": 0,
+    "external_prefix_cache_hits_total": 8114
+  },
+  "short_prompt_summary": {
+    "request_id": "req_live_short_1793101018",
+    "status": "completed",
+    "prefill_pod": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+    "prefill_node": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+    "decode_pod": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+    "decode_node": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+    "ttft_ms": 84.41,
+    "mean_itl_ms": 20.76,
+    "total_duration_ms": 731.61,
+    "nixl_window": {
+      "observation_kind": "aggregate",
+      "source": "decode-vllm (:8200/metrics) & prefill-vllm (:8000/metrics)",
+      "transport_backend": "UCX TCP over Pod network (DRAM-to-DRAM)",
+      "kv_connector": "NixlConnector (nixlv2)",
+      "captured_before_at": "2026-10-27T11:36:59.027621488Z",
+      "captured_after_at": "2026-10-27T11:36:59.75901064Z",
+      "transfer_count_delta": 1,
+      "bytes_transferred_delta": 786432,
+      "xfer_time_seconds_delta": 0.002588,
+      "post_time_seconds_delta": 9.5e-05,
+      "failed_transfers_delta": 0,
+      "expired_reqs_delta": 0,
+      "external_prefix_hits_delta": 49,
+      "evidence_observed": true,
+      "explanation": "Measured scrape-window delta across vLLM NixlConnector Prometheus histograms/counters during the request execution window. Because Prometheus counters aggregate across the worker process, this proves KV-cache transfer activity occurred during the window without claiming a per-request span ID."
+    }
+  },
+  "long_prompt_summary": {
+    "request_id": "req_live_long_1793101023",
+    "status": "completed",
+    "prefill_pod": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+    "prefill_node": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+    "decode_pod": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+    "decode_node": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+    "ttft_ms": 125.69,
+    "mean_itl_ms": 19.82,
+    "total_duration_ms": 1057.7,
+    "nixl_window": {
+      "observation_kind": "aggregate",
+      "source": "decode-vllm (:8200/metrics) & prefill-vllm (:8000/metrics)",
+      "transport_backend": "UCX TCP over Pod network (DRAM-to-DRAM)",
+      "kv_connector": "NixlConnector (nixlv2)",
+      "captured_before_at": "2026-10-27T11:37:03.551949226Z",
+      "captured_after_at": "2026-10-27T11:37:04.609332674Z",
+      "transfer_count_delta": 1,
+      "bytes_transferred_delta": 786432,
+      "xfer_time_seconds_delta": 0.001966,
+      "post_time_seconds_delta": 9.4e-05,
+      "failed_transfers_delta": 0,
+      "expired_reqs_delta": 0,
+      "external_prefix_hits_delta": 44,
+      "evidence_observed": true,
+      "explanation": "Measured scrape-window delta across vLLM NixlConnector Prometheus histograms/counters during the request execution window. Because Prometheus counters aggregate across the worker process, this proves KV-cache transfer activity occurred during the window without claiming a per-request span ID."
+    }
+  },
+  "benchmarks_summary": {
+    "short": {
+      "ttft_p50_ms": 85.11,
+      "itl_p50_ms": 20.61,
+      "e2e_p50_ms": 562.94,
+      "tokens_per_sec": 42.8
+    },
+    "long": {
+      "ttft_p50_ms": 94.88,
+      "itl_p50_ms": 20.65,
+      "e2e_p50_ms": 568.89,
+      "tokens_per_sec": 42
+    },
+    "concurrent": {
+      "ttft_p50_ms": 129.54,
+      "itl_p50_ms": 21.48,
+      "e2e_p50_ms": 525.21,
+      "tokens_per_sec": 71.23
+    }
+  }
+}

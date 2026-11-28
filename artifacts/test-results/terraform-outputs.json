@@ -1,0 +1,67 @@
+{
+  "artifact_registry_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab"
+  },
+  "backend_port_forward_command": {
+    "sensitive": false,
+    "type": "string",
+    "value": "kubectl -n llm-d-pd-lab port-forward svc/pd-observer-api 8080:8080"
+  },
+  "cluster_endpoint": {
+    "sensitive": true,
+    "type": "string",
+    "value": "136.85.253.129"
+  },
+  "cluster_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "llm-d-pd-lab"
+  },
+  "decode_node_pool": {
+    "sensitive": false,
+    "type": "string",
+    "value": "decode-pool"
+  },
+  "deployment_profile": {
+    "sensitive": false,
+    "type": "string",
+    "value": "cpu-amx-nixl-tcp"
+  },
+  "get_credentials_command": {
+    "sensitive": false,
+    "type": "string",
+    "value": "gcloud container clusters get-credentials llm-d-pd-lab --zone us-west4-a --project your-gcp-project-id"
+  },
+  "namespace": {
+    "sensitive": false,
+    "type": "string",
+    "value": "llm-d-pd-lab"
+  },
+  "prefill_node_pool": {
+    "sensitive": false,
+    "type": "string",
+    "value": "prefill-pool"
+  },
+  "project_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "your-gcp-project-id"
+  },
+  "region": {
+    "sensitive": false,
+    "type": "string",
+    "value": "us-west4"
+  },
+  "ui_port_forward_command": {
+    "sensitive": false,
+    "type": "string",
+    "value": "kubectl -n llm-d-pd-lab port-forward svc/pd-lab-frontend 5173:8080"
+  },
+  "zone": {
+    "sensitive": false,
+    "type": "string",
+    "value": "us-west4-a"
+  }
+}

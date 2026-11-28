@@ -1,0 +1,3414 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-10-27T08:42:30Z",
+                "generateName": "jaeger-67f4f5bf85-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "telemetry",
+                    "app.kubernetes.io/name": "jaeger",
+                    "pod-template-hash": "67f4f5bf85",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "jaeger-67f4f5bf85-rpcdj",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "jaeger-67f4f5bf85",
+                        "uid": "d08a4efe-2f1b-4beb-a067-d2b2db5338ab"
+                    }
+                ],
+                "resourceVersion": "1793090568480735011",
+                "uid": "8bc0d4d1-ee1d-4d8c-8385-50fbaf3613cd"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "COLLECTOR_OTLP_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "SPAN_STORAGE_TYPE",
+                                "value": "memory"
+                            },
+                            {
+                                "name": "MEMORY_MAX_TRACES",
+                                "value": "2000"
+                            }
+                        ],
+                        "image": "jaegertracing/all-in-one:1.62.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/",
+                                "port": 14269,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 15,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "jaeger",
+                        "ports": [
+                            {
+                                "containerPort": 4317,
+                                "name": "otlp-grpc",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 4318,
+                                "name": "otlp-http",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 16686,
+                                "name": "query-http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/",
+                                "port": 14269,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nmgdx",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "system"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 10001,
+                    "runAsNonRoot": true,
+                    "runAsUser": 10001
+                },
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-nmgdx",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:30Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:30Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:48Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:48Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:30Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "containerd://6d4cbb28f5e4b00a8534ee8501c537669dec95e86177f2e3937a085cc788c432",
+                        "image": "docker.io/jaegertracing/all-in-one:1.62.0",
+                        "imageID": "docker.io/jaegertracing/all-in-one@sha256:836e9b69c88afbedf7683ea7162e179de63b1f981662e83f5ebb68badadc710f",
+                        "lastState": {},
+                        "name": "jaeger",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:42:37Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 10001,
+                                "supplementalGroups": [
+                                    10001
+                                ],
+                                "uid": 10001
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nmgdx",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.5",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.5"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "128Mi"
+                    }
+                },
+                "startTime": "2026-10-27T08:42:30Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "checksum/config": "7c01f451ceb63ee0c70b8ae39ac49d9e19ba78b110ba919fb30d961552ecaf34"
+                },
+                "creationTimestamp": "2026-10-27T10:20:21Z",
+                "generateName": "llm-d-router-epp-7c98fff68f-",
+                "generation": 1,
+                "labels": {
+                    "llm-d-router-gateway": "llm-d-router-epp",
+                    "llm-d.ai/igw-mode": "llm-d-router-gateway",
+                    "pod-template-hash": "7c98fff68f",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "llm-d-router-epp-7c98fff68f-tqvdm",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "llm-d-router-epp-7c98fff68f",
+                        "uid": "91a99f11-3380-4834-9ec3-73703d1b87c7"
+                    }
+                ],
+                "resourceVersion": "1793096435827519003",
+                "uid": "d06ddc60-0077-4606-8213-1b81ef6dfadc"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--service-node",
+                            "envoy-sidecar",
+                            "--log-level",
+                            "warn",
+                            "--concurrency",
+                            "2",
+                            "--drain-strategy",
+                            "immediate",
+                            "--drain-time-s",
+                            "60",
+                            "-c",
+                            "/etc/envoy/envoy.yaml"
+                        ],
+                        "command": [
+                            "envoy"
+                        ],
+                        "env": [
+                            {
+                                "name": "NS_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_BSP_SCHEDULE_DELAY",
+                                "value": "200"
+                            }
+                        ],
+                        "image": "docker.io/envoyproxy/envoy:distroless-v1.33.2",
+                        "imagePullPolicy": "IfNotPresent",
+                        "lifecycle": {
+                            "preStop": {
+                                "sleep": {
+                                    "seconds": 5
+                                }
+                            }
+                        },
+                        "name": "envoy-proxy",
+                        "ports": [
+                            {
+                                "containerPort": 8081,
+                                "name": "http-8081",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 19001,
+                                "name": "metrics-19001",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 1,
+                            "httpGet": {
+                                "path": "/ready",
+                                "port": 19001,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "4Gi"
+                            },
+                            "requests": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/envoy",
+                                "name": "config",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-gvlcc",
+                                "readOnly": true
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "--pool-name",
+                            "llm-d-router",
+                            "--pool-namespace",
+                            "llm-d-pd-lab",
+                            "--pool-group",
+                            "inference.networking.k8s.io",
+                            "--zap-encoder",
+                            "json",
+                            "--config-file",
+                            "/config/pd-config.yaml",
+                            "--grpc-health-port",
+                            "9003",
+                            "--v=2",
+                            "--tracing=true"
+                        ],
+                        "env": [
+                            {
+                                "name": "NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_SERVICE_NAME",
+                                "value": "llm-d-router/epp"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                                "value": "http://otel-collector.llm-d-pd-lab.svc.cluster.local:4317"
+                            },
+                            {
+                                "name": "OTEL_TRACES_EXPORTER",
+                                "value": "otlp"
+                            },
+                            {
+                                "name": "OTEL_RESOURCE_ATTRIBUTES_NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_RESOURCE_ATTRIBUTES_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_RESOURCE_ATTRIBUTES",
+                                "value": "k8s.namespace.name=$(NAMESPACE),k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME)"
+                            },
+                            {
+                                "name": "OTEL_TRACES_SAMPLER",
+                                "value": "parentbased_traceidratio"
+                            },
+                            {
+                                "name": "OTEL_TRACES_SAMPLER_ARG",
+                                "value": "1.0"
+                            },
+                            {
+                                "name": "OTEL_BSP_SCHEDULE_DELAY",
+                                "value": "200"
+                            }
+                        ],
+                        "image": "ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "lifecycle": {
+                            "preStop": {
+                                "sleep": {
+                                    "seconds": 5
+                                }
+                            }
+                        },
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "grpc": {
+                                "port": 9003,
+                                "service": "liveness"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "epp",
+                        "ports": [
+                            {
+                                "containerPort": 9002,
+                                "name": "grpc",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9003,
+                                "name": "grpc-health",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9090,
+                                "name": "metrics",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "grpc": {
+                                "port": 9003,
+                                "service": "readiness"
+                            },
+                            "periodSeconds": 2,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "4Gi"
+                            },
+                            "requests": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/config",
+                                "name": "plugins-config-volume"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-gvlcc",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "llm-d-router-epp",
+                "serviceAccountName": "llm-d-router-epp",
+                "terminationGracePeriodSeconds": 130,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "items": [
+                                {
+                                    "key": "envoy.yaml",
+                                    "path": "envoy.yaml"
+                                }
+                            ],
+                            "name": "envoy"
+                        },
+                        "name": "config"
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "llm-d-router-epp"
+                        },
+                        "name": "plugins-config-volume"
+                    },
+                    {
+                        "name": "kube-api-access-gvlcc",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "1",
+                    "memory": "2Gi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T10:20:22Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T10:20:21Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T10:20:33Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T10:20:33Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T10:20:21Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "500m",
+                            "memory": "1Gi"
+                        },
+                        "containerID": "containerd://abca7d8eaff3001b24de6cd728850827d3d8c66c563859bc39d21a1520aea0b8",
+                        "image": "docker.io/envoyproxy/envoy:distroless-v1.33.2",
+                        "imageID": "docker.io/envoyproxy/envoy@sha256:85500e28ed088ec39ff0adc1be3d358a8ad062926aaa62c36b28bde00919e4e8",
+                        "lastState": {},
+                        "name": "envoy-proxy",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "4Gi"
+                            },
+                            "requests": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T10:20:30Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/envoy",
+                                "name": "config",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-gvlcc",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    },
+                    {
+                        "allocatedResources": {
+                            "cpu": "500m",
+                            "memory": "1Gi"
+                        },
+                        "containerID": "containerd://e31b6383081895059f20d7ce7c5a7dfe35c21a7a9c8f7dc8ebe140201ad8ee3f",
+                        "image": "ghcr.io/llm-d/llm-d-router-endpoint-picker:v1.0.0",
+                        "imageID": "ghcr.io/llm-d/llm-d-router-endpoint-picker@sha256:024188e998f516879f68532016ca24fabca00afbdcc2af9a61b17634e197df2c",
+                        "lastState": {},
+                        "name": "epp",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "4Gi"
+                            },
+                            "requests": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T10:20:32Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/config",
+                                "name": "plugins-config-volume"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-gvlcc",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.15",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.15"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "4",
+                        "memory": "8Gi"
+                    },
+                    "requests": {
+                        "cpu": "975m",
+                        "memory": "2Gi"
+                    }
+                },
+                "startTime": "2026-10-27T10:20:21Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-10-27T08:42:28Z",
+                "generateName": "otel-collector-557949796f-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "telemetry",
+                    "app.kubernetes.io/name": "otel-collector",
+                    "pod-template-hash": "557949796f",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "otel-collector-557949796f-w9dkm",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "otel-collector-557949796f",
+                        "uid": "fb1176cd-cb10-499c-b4d4-5c66f8f42b5e"
+                    }
+                ],
+                "resourceVersion": "1793090627952239017",
+                "uid": "acfeaedd-d591-4482-afb8-b141186b716a"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--config=/etc/otel/otel-collector-config.yaml"
+                        ],
+                        "image": "otel/opentelemetry-collector-contrib:0.114.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "otel-collector",
+                        "ports": [
+                            {
+                                "containerPort": 4317,
+                                "name": "otlp-grpc",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 4318,
+                                "name": "otlp-http",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8889,
+                                "name": "metrics",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/otel",
+                                "name": "config",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-h9srv",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "system"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 10001,
+                    "runAsNonRoot": true,
+                    "runAsUser": 10001
+                },
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "otel-collector-config"
+                        },
+                        "name": "config"
+                    },
+                    {
+                        "name": "kube-api-access-h9srv",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:28Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:28Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:37Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:37Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:42:28Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "containerd://982666e78da425e52ce19cfc92db1c9187a16e1e4b06c2863fd1f77c50fd1638",
+                        "image": "docker.io/otel/opentelemetry-collector-contrib:0.114.0",
+                        "imageID": "docker.io/otel/opentelemetry-collector-contrib@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197",
+                        "lastState": {},
+                        "name": "otel-collector",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:42:37Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 10001,
+                                "supplementalGroups": [
+                                    10001
+                                ],
+                                "uid": 10001
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/otel",
+                                "name": "config",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-h9srv",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.4",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.4"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "128Mi"
+                    }
+                },
+                "startTime": "2026-10-27T08:42:28Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/restartedAt": "2026-10-27T14:22:48+03:00"
+                },
+                "creationTimestamp": "2026-10-27T11:22:49Z",
+                "generateName": "pd-lab-frontend-8cd86dfb4-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "frontend",
+                    "app.kubernetes.io/name": "pd-lab-frontend",
+                    "pod-template-hash": "8cd86dfb4",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "pd-lab-frontend-8cd86dfb4-65r7l",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "pd-lab-frontend-8cd86dfb4",
+                        "uid": "768bccce-0139-464c-a22e-3e11e53a9622"
+                    }
+                ],
+                "resourceVersion": "1793100176819503017",
+                "uid": "f44ecf39-ec01-4860-bf61-a60fd47af443"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-lab-frontend:v0.1.0",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8080,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "frontend",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8080,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 3,
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            },
+                            "requests": {
+                                "cpu": "50m",
+                                "memory": "64Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/nginx",
+                                "name": "nginx-cache"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-kl7xk",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "system"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 101,
+                    "runAsNonRoot": true,
+                    "runAsUser": 101
+                },
+                "serviceAccount": "pd-lab-frontend",
+                "serviceAccountName": "pd-lab-frontend",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "nginx-cache"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp"
+                    },
+                    {
+                        "name": "kube-api-access-kl7xk",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:49Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:49Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:56Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:56Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:49Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "50m",
+                            "memory": "64Mi"
+                        },
+                        "containerID": "containerd://e88335fe0824f3e70d4b9cd215c3935523d653fa557adcbce46dd2f3dab7e4e2",
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-lab-frontend:v0.1.0",
+                        "imageID": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-lab-frontend@sha256:9b6701483dd93288d9402d94b93993112a9a93323f074e869a33c7eca4b425ab",
+                        "lastState": {},
+                        "name": "frontend",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            },
+                            "requests": {
+                                "cpu": "50m",
+                                "memory": "64Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T11:22:50Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 101,
+                                "supplementalGroups": [
+                                    101
+                                ],
+                                "uid": 101
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/nginx",
+                                "name": "nginx-cache"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-kl7xk",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.17",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.17"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "250m",
+                        "memory": "256Mi"
+                    },
+                    "requests": {
+                        "cpu": "28m",
+                        "memory": "64Mi"
+                    }
+                },
+                "startTime": "2026-10-27T11:22:49Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/restartedAt": "2026-10-27T14:22:48+03:00"
+                },
+                "creationTimestamp": "2026-10-27T11:22:48Z",
+                "generateName": "pd-observer-api-6885c57c85-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "backend",
+                    "app.kubernetes.io/name": "pd-observer-api",
+                    "pod-template-hash": "6885c57c85",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "pd-observer-api-6885c57c85-cdfmv",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "pd-observer-api-6885c57c85",
+                        "uid": "0401374f-acbc-4c1f-8fac-b776404de1c3"
+                    }
+                ],
+                "resourceVersion": "1793100176861487009",
+                "uid": "c814ed3b-0138-4b40-a257-89649e322e06"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "OBSERVER_LISTEN_ADDR",
+                                "value": ":8080"
+                            },
+                            {
+                                "name": "OBSERVER_MOCK_MODE",
+                                "value": "false"
+                            },
+                            {
+                                "name": "OBSERVER_REDACT_PROMPTS",
+                                "value": "true"
+                            },
+                            {
+                                "name": "OBSERVER_UPSTREAM_URL",
+                                "value": "http://llm-d-router-epp.llm-d-pd-lab.svc.cluster.local:80"
+                            },
+                            {
+                                "name": "OBSERVER_ALLOWED_UPSTREAM_HOSTS",
+                                "value": "llm-d-router-epp,llm-d-router-epp.llm-d-pd-lab.svc.cluster.local,localhost,127.0.0.1"
+                            },
+                            {
+                                "name": "OBSERVER_ALLOWED_MODELS",
+                                "value": "Qwen/Qwen2.5-0.5B-Instruct"
+                            },
+                            {
+                                "name": "OBSERVER_DEFAULT_MODEL",
+                                "value": "Qwen/Qwen2.5-0.5B-Instruct"
+                            },
+                            {
+                                "name": "OBSERVER_ROUTER_MODE",
+                                "value": "pd-disaggregation"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                                "value": "http://otel-collector.llm-d-pd-lab.svc.cluster.local:4318"
+                            },
+                            {
+                                "name": "OBSERVER_JAEGER_QUERY_URL",
+                                "value": "http://jaeger-query.llm-d-pd-lab.svc.cluster.local:16686"
+                            },
+                            {
+                                "name": "OBSERVER_PROMETHEUS_URL",
+                                "value": "http://prometheus.llm-d-pd-lab.svc.cluster.local:9090"
+                            },
+                            {
+                                "name": "OBSERVER_EPP_METRICS_URL",
+                                "value": "http://llm-d-router-epp.llm-d-pd-lab.svc.cluster.local:9090/metrics"
+                            },
+                            {
+                                "name": "OBSERVER_PREFILL_METRICS_URL",
+                                "value": "http://qwen25-pd-prefill-metrics.llm-d-pd-lab.svc.cluster.local:8000/metrics"
+                            },
+                            {
+                                "name": "OBSERVER_DECODE_METRICS_URL",
+                                "value": "http://qwen25-pd-decode-metrics.llm-d-pd-lab.svc.cluster.local:8200/metrics"
+                            },
+                            {
+                                "name": "OBSERVER_SIDECAR_METRICS_URL",
+                                "value": "http://qwen25-pd-decode-metrics.llm-d-pd-lab.svc.cluster.local:9091/metrics"
+                            },
+                            {
+                                "name": "OBSERVER_CLUSTER_NAME",
+                                "value": "llm-d-pd-lab"
+                            },
+                            {
+                                "name": "OBSERVER_NAMESPACE",
+                                "value": "llm-d-pd-lab"
+                            },
+                            {
+                                "name": "OBSERVER_DISAGGREGATEDSET_NAME",
+                                "value": "qwen25-pd-disagg"
+                            }
+                        ],
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-observer-api:v0.1.0",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8080,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "pd-observer-api",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/readyz",
+                                "port": 8080,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 3,
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-d24tl",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "system"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532
+                },
+                "serviceAccount": "pd-observer-api",
+                "serviceAccountName": "pd-observer-api",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-d24tl",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:49Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:49Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:56Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:56Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T11:22:48Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "containerd://59575530fb3ff4ee7162e16bc060d1d9dbbb97ebea1fc7280652bdeff2e14986",
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-observer-api:v0.1.0",
+                        "imageID": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-observer-api@sha256:3620a34b5e68bf216335c3e5b4724091ef493d4ee1fbf8568e9381166d114555",
+                        "lastState": {},
+                        "name": "pd-observer-api",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T11:22:51Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-d24tl",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.16",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.16"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "128Mi"
+                    }
+                },
+                "startTime": "2026-10-27T11:22:49Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/restartedAt": "2026-10-27T11:48:06+03:00"
+                },
+                "creationTimestamp": "2026-10-27T08:48:06Z",
+                "generateName": "prometheus-5b878db6bc-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "telemetry",
+                    "app.kubernetes.io/name": "prometheus",
+                    "pod-template-hash": "5b878db6bc",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "prometheus-5b878db6bc-pxfld",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "prometheus-5b878db6bc",
+                        "uid": "75a434bb-bb65-4402-b409-b7ea7d4377a4"
+                    }
+                ],
+                "resourceVersion": "1793090900769375005",
+                "uid": "b14735ea-b57c-4d26-b4a1-614ad064424f"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--config.file=/etc/prometheus/prometheus.yml",
+                            "--storage.tsdb.path=/prometheus",
+                            "--storage.tsdb.retention.time=6h"
+                        ],
+                        "image": "prom/prometheus:v2.55.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/-/healthy",
+                                "port": 9090,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 15,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "prometheus",
+                        "ports": [
+                            {
+                                "containerPort": 9090,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/-/ready",
+                                "port": 9090,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/prometheus",
+                                "name": "config",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/prometheus",
+                                "name": "storage"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-vvrrn",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-llm-d-pd-lab-system-pool-a6a0d7e5-pl10",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "system"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 65534,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65534
+                },
+                "serviceAccount": "pd-observer-api",
+                "serviceAccountName": "pd-observer-api",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "prometheus-config"
+                        },
+                        "name": "config"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "storage"
+                    },
+                    {
+                        "name": "kube-api-access-vvrrn",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:48:07Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:48:06Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:48:20Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:48:20Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:48:06Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "containerd://7f14d08de9adc65fefbee094c44cfeeb54f2c76ef6bf5c301a4baf0710f61019",
+                        "image": "docker.io/prom/prometheus:v2.55.1",
+                        "imageID": "docker.io/prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3",
+                        "lastState": {},
+                        "name": "prometheus",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:48:10Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65534,
+                                "supplementalGroups": [
+                                    65534
+                                ],
+                                "uid": 65534
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/prometheus",
+                                "name": "config",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/prometheus",
+                                "name": "storage"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-vvrrn",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.5",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.5"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.24.1.9",
+                "podIPs": [
+                    {
+                        "ip": "10.24.1.9"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "1Gi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "256Mi"
+                    }
+                },
+                "startTime": "2026-10-27T08:48:06Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "leaderworkerset.sigs.k8s.io/size": "1"
+                },
+                "creationTimestamp": "2026-10-27T08:53:38Z",
+                "generateName": "qwen25-pd-disagg-0-c1c08aea-decode-",
+                "generation": 2,
+                "labels": {
+                    "app": "qwen25-pd-disagg-0-decode",
+                    "app.kubernetes.io/component": "model-server",
+                    "app.kubernetes.io/name": "qwen25-pd-disagg",
+                    "apps.kubernetes.io/pod-index": "0",
+                    "controller-revision-hash": "qwen25-pd-disagg-0-c1c08aea-decode-667fbd7d6b",
+                    "disaggregatedset.x-k8s.io/name": "qwen25-pd-disagg",
+                    "disaggregatedset.x-k8s.io/revision": "c1c08aea",
+                    "disaggregatedset.x-k8s.io/role": "decode",
+                    "disaggregatedset.x-k8s.io/slice": "0",
+                    "leaderworkerset.sigs.k8s.io/group-index": "0",
+                    "leaderworkerset.sigs.k8s.io/group-key": "4cd9ead6cfb2963ede8b4cca4fbdf7a947802634",
+                    "leaderworkerset.sigs.k8s.io/name": "qwen25-pd-disagg-0-c1c08aea-decode",
+                    "leaderworkerset.sigs.k8s.io/template-revision-hash": "7ccb5cb89f",
+                    "leaderworkerset.sigs.k8s.io/worker-index": "0",
+                    "llm-d.ai/guide": "pd-disaggregation",
+                    "llm-d.ai/inference-serving": "true",
+                    "llm-d.ai/model": "qwen2-5-0-5b-instruct",
+                    "llm-d.ai/pd-role": "decode",
+                    "llm-d.ai/role": "decode",
+                    "statefulset.kubernetes.io/pod-name": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "qwen25-pd-disagg-0-c1c08aea-decode",
+                        "uid": "257209b8-3f12-40fa-9cbe-0b96260f8c8b"
+                    }
+                ],
+                "resourceVersion": "1793091390048367009",
+                "uid": "16eb0349-8e35-486a-bda7-0a78fcabb504"
+            },
+            "spec": {
+                "affinity": {
+                    "podAntiAffinity": {
+                        "requiredDuringSchedulingIgnoredDuringExecution": [
+                            {
+                                "labelSelector": {
+                                    "matchLabels": {
+                                        "llm-d.ai/role": "prefill"
+                                    }
+                                },
+                                "topologyKey": "kubernetes.io/hostname"
+                            }
+                        ]
+                    }
+                },
+                "containers": [
+                    {
+                        "args": [
+                            "Qwen/Qwen2.5-0.5B-Instruct",
+                            "--host=0.0.0.0",
+                            "--port=8200",
+                            "--enable-scale-out",
+                            "--enable-prefix-caching",
+                            "--disable-hybrid-kv-cache-manager",
+                            "--disable-access-log-for-endpoints=/health,/metrics,/v1/models",
+                            "--max_model_len=2048",
+                            "--max-num-seqs=8",
+                            "--block-size=64",
+                            "--kv-transfer-config",
+                            "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_consumer\",\"kv_buffer_device\":\"cpu\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}",
+                            "--kv-events-config",
+                            "{\"enable_kv_cache_events\":true,\"publisher\":\"zmq\",\"endpoint\":\"$(KV_EVENTS_ENDPOINT)\",\"replay_endpoint\":\"$(KV_EVENTS_REPLAY_ENDPOINT)\",\"topic\":\"kv@$(POD_IP):8000@Qwen/Qwen2.5-0.5B-Instruct\"}",
+                            "--shutdown-timeout=30"
+                        ],
+                        "command": [
+                            "vllm",
+                            "serve"
+                        ],
+                        "env": [
+                            {
+                                "name": "DISAGGREGATEDSET_NAME",
+                                "value": "qwen25-pd-disagg"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_ROLE",
+                                "value": "decode"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_SLICE",
+                                "value": "0"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_REVISION",
+                                "value": "c1c08aea"
+                            },
+                            {
+                                "name": "LWS_LEADER_ADDRESS",
+                                "value": "qwen25-pd-disagg-0-c1c08aea-decode-0.qwen25-pd-disagg-0-c1c08aea-decode.llm-d-pd-lab"
+                            },
+                            {
+                                "name": "LWS_GROUP_SIZE",
+                                "value": "1"
+                            },
+                            {
+                                "name": "LWS_WORKER_INDEX",
+                                "value": "0"
+                            },
+                            {
+                                "name": "POD_IP",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "status.podIP"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_PORT",
+                                "value": "8200"
+                            },
+                            {
+                                "name": "VLLM_NIXL_SIDE_CHANNEL_HOST",
+                                "value": "$(POD_IP)"
+                            },
+                            {
+                                "name": "VLLM_NIXL_SIDE_CHANNEL_PORT",
+                                "value": "5600"
+                            },
+                            {
+                                "name": "UCX_TLS",
+                                "value": "tcp,sm,self"
+                            },
+                            {
+                                "name": "UCX_SOCKADDR_TLS_PRIORITY",
+                                "value": "sockcm"
+                            },
+                            {
+                                "name": "UCX_NET_DEVICES",
+                                "value": "all"
+                            },
+                            {
+                                "name": "KV_EVENTS_ENDPOINT",
+                                "value": "tcp://*:5556"
+                            },
+                            {
+                                "name": "KV_EVENTS_REPLAY_ENDPOINT",
+                                "value": "tcp://*:5559"
+                            },
+                            {
+                                "name": "DO_NOT_TRACK",
+                                "value": "1"
+                            },
+                            {
+                                "name": "VLLM_CPU_KVCACHE_SPACE",
+                                "value": "4"
+                            },
+                            {
+                                "name": "VLLM_CPU_NUM_OF_RESERVED_CPU",
+                                "value": "1"
+                            },
+                            {
+                                "name": "HF_HOME",
+                                "value": "/var/cache/huggingface"
+                            }
+                        ],
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": 8200,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "name": "vllm",
+                        "ports": [
+                            {
+                                "containerPort": 8200,
+                                "name": "vllm-internal",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5600,
+                                "name": "nixl",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5556,
+                                "name": "kv-events",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5559,
+                                "name": "kv-replay",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/v1/models",
+                                "port": 8200,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "18",
+                                "memory": "36Gi"
+                            },
+                            "requests": {
+                                "cpu": "12",
+                                "memory": "20Gi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "add": [
+                                    "SYS_NICE"
+                                ]
+                            },
+                            "seccompProfile": {
+                                "type": "Unconfined"
+                            }
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 90,
+                            "httpGet": {
+                                "path": "/v1/models",
+                                "port": 8200,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/huggingface",
+                                "name": "hf-cache"
+                            },
+                            {
+                                "mountPath": "/dev/shm",
+                                "name": "dshm"
+                            },
+                            {
+                                "mountPath": "/.cache",
+                                "name": "torch-compile-cache"
+                            },
+                            {
+                                "mountPath": "/.triton",
+                                "name": "triton-cache"
+                            },
+                            {
+                                "mountPath": "/.config",
+                                "name": "vllm-config"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-49pj7",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "hostname": "qwen25-pd-disagg-0-c1c08aea-decode-0",
+                "initContainers": [
+                    {
+                        "args": [
+                            "--port=8000",
+                            "--model-server-port=8200",
+                            "--kv-connector=nixlv2",
+                            "--secure-serving=false",
+                            "--tracing=true",
+                            "--metrics-port=9091",
+                            "--zap-log-level=debug"
+                        ],
+                        "env": [
+                            {
+                                "name": "DISAGGREGATEDSET_NAME",
+                                "value": "qwen25-pd-disagg"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_ROLE",
+                                "value": "decode"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_SLICE",
+                                "value": "0"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_REVISION",
+                                "value": "c1c08aea"
+                            },
+                            {
+                                "name": "LWS_LEADER_ADDRESS",
+                                "value": "qwen25-pd-disagg-0-c1c08aea-decode-0.qwen25-pd-disagg-0-c1c08aea-decode.llm-d-pd-lab"
+                            },
+                            {
+                                "name": "LWS_GROUP_SIZE",
+                                "value": "1"
+                            },
+                            {
+                                "name": "LWS_WORKER_INDEX",
+                                "value": "0"
+                            },
+                            {
+                                "name": "POD_IP",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "status.podIP"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_SERVICE_NAME",
+                                "value": "llm-d-disagg-sidecar"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                                "value": "http://otel-collector.llm-d-pd-lab.svc.cluster.local:4317"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_INSECURE",
+                                "value": "true"
+                            },
+                            {
+                                "name": "OTEL_TRACES_SAMPLER",
+                                "value": "parentbased_traceidratio"
+                            },
+                            {
+                                "name": "OTEL_TRACES_SAMPLER_ARG",
+                                "value": "1.0"
+                            }
+                        ],
+                        "image": "ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "routing-proxy",
+                        "ports": [
+                            {
+                                "containerPort": 8000,
+                                "name": "proxy",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9091,
+                                "name": "proxy-metrics",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": 8000,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartPolicy": "Always",
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsNonRoot": true,
+                            "runAsUser": 65532
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 90,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": 8000,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-49pj7",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "gke-llm-d-pd-lab-decode-pool-54aaddd1-5l9b",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "decode"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "subdomain": "qwen25-pd-disagg-0-c1c08aea-decode",
+                "terminationGracePeriodSeconds": 60,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "hostPath": {
+                            "path": "/var/cache/huggingface",
+                            "type": "DirectoryOrCreate"
+                        },
+                        "name": "hf-cache"
+                    },
+                    {
+                        "emptyDir": {
+                            "medium": "Memory",
+                            "sizeLimit": "4Gi"
+                        },
+                        "name": "dshm"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "torch-compile-cache"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "triton-cache"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "vllm-config"
+                    },
+                    {
+                        "name": "kube-api-access-49pj7",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "12250m",
+                    "memory": "20736Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:40Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:59Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:56:29Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:56:29Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:39Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "12",
+                            "memory": "20Gi"
+                        },
+                        "containerID": "containerd://e3c270738200803d9b94212cfa45c396c1e81df962462d19924d555d643a6e83",
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                        "imageID": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl@sha256:6a5fa7ee57d781608e954d84e86b9406e03506f20880b97abffe4f53a797007c",
+                        "lastState": {},
+                        "name": "vllm",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "18",
+                                "memory": "36Gi"
+                            },
+                            "requests": {
+                                "cpu": "12",
+                                "memory": "20Gi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:54:29Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/huggingface",
+                                "name": "hf-cache"
+                            },
+                            {
+                                "mountPath": "/dev/shm",
+                                "name": "dshm"
+                            },
+                            {
+                                "mountPath": "/.cache",
+                                "name": "torch-compile-cache"
+                            },
+                            {
+                                "mountPath": "/.triton",
+                                "name": "triton-cache"
+                            },
+                            {
+                                "mountPath": "/.config",
+                                "name": "vllm-config"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-49pj7",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.4",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.4"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "250m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "containerd://9d48cc4bffc66f55963e0d4432dc590c8b6cfa5b28d34944a929046527f2266b",
+                        "image": "ghcr.io/llm-d/llm-d-router-disagg-sidecar:v1.0.0",
+                        "imageID": "ghcr.io/llm-d/llm-d-router-disagg-sidecar@sha256:83cdf20199485329baca89b69d78f695735855ed93412aeaeec325d2374ced04",
+                        "lastState": {},
+                        "name": "routing-proxy",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:53:42Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-49pj7",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 2,
+                "phase": "Running",
+                "podIP": "10.24.0.14",
+                "podIPs": [
+                    {
+                        "ip": "10.24.0.14"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "19",
+                        "memory": "37376Mi"
+                    },
+                    "requests": {
+                        "cpu": "12240m",
+                        "memory": "20736Mi"
+                    }
+                },
+                "startTime": "2026-10-27T08:53:39Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "leaderworkerset.sigs.k8s.io/size": "1"
+                },
+                "creationTimestamp": "2026-10-27T08:53:38Z",
+                "generateName": "qwen25-pd-disagg-0-c1c08aea-prefill-",
+                "generation": 2,
+                "labels": {
+                    "app": "qwen25-pd-disagg-0-prefill",
+                    "app.kubernetes.io/component": "model-server",
+                    "app.kubernetes.io/name": "qwen25-pd-disagg",
+                    "apps.kubernetes.io/pod-index": "0",
+                    "controller-revision-hash": "qwen25-pd-disagg-0-c1c08aea-prefill-7fcdbd9f5d",
+                    "disaggregatedset.x-k8s.io/name": "qwen25-pd-disagg",
+                    "disaggregatedset.x-k8s.io/revision": "c1c08aea",
+                    "disaggregatedset.x-k8s.io/role": "prefill",
+                    "disaggregatedset.x-k8s.io/slice": "0",
+                    "leaderworkerset.sigs.k8s.io/group-index": "0",
+                    "leaderworkerset.sigs.k8s.io/group-key": "8283aac7465a035ee51f27f96ec7651664a69247",
+                    "leaderworkerset.sigs.k8s.io/name": "qwen25-pd-disagg-0-c1c08aea-prefill",
+                    "leaderworkerset.sigs.k8s.io/template-revision-hash": "7db596bdbd",
+                    "leaderworkerset.sigs.k8s.io/worker-index": "0",
+                    "llm-d.ai/guide": "pd-disaggregation",
+                    "llm-d.ai/inference-serving": "true",
+                    "llm-d.ai/model": "qwen2-5-0-5b-instruct",
+                    "llm-d.ai/pd-role": "prefill",
+                    "llm-d.ai/role": "prefill",
+                    "statefulset.kubernetes.io/pod-name": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+                    "topology.kubernetes.io/region": "us-west4",
+                    "topology.kubernetes.io/zone": "us-west4-a"
+                },
+                "name": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+                "namespace": "llm-d-pd-lab",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "StatefulSet",
+                        "name": "qwen25-pd-disagg-0-c1c08aea-prefill",
+                        "uid": "fe917f5e-53c6-4166-a7a4-b2977fc93de1"
+                    }
+                ],
+                "resourceVersion": "1793091369483663019",
+                "uid": "93dac403-95a8-42b1-817b-f8609e3c34cd"
+            },
+            "spec": {
+                "affinity": {
+                    "podAntiAffinity": {
+                        "requiredDuringSchedulingIgnoredDuringExecution": [
+                            {
+                                "labelSelector": {
+                                    "matchLabels": {
+                                        "llm-d.ai/role": "decode"
+                                    }
+                                },
+                                "topologyKey": "kubernetes.io/hostname"
+                            }
+                        ]
+                    }
+                },
+                "containers": [
+                    {
+                        "args": [
+                            "Qwen/Qwen2.5-0.5B-Instruct",
+                            "--host=0.0.0.0",
+                            "--port=8000",
+                            "--enable-scale-out",
+                            "--enable-prefix-caching",
+                            "--disable-hybrid-kv-cache-manager",
+                            "--disable-access-log-for-endpoints=/health,/metrics,/v1/models",
+                            "--max_model_len=2048",
+                            "--max-num-seqs=8",
+                            "--block-size=64",
+                            "--kv-transfer-config",
+                            "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_producer\",\"kv_buffer_device\":\"cpu\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}",
+                            "--kv-events-config",
+                            "{\"enable_kv_cache_events\":true,\"publisher\":\"zmq\",\"endpoint\":\"$(KV_EVENTS_ENDPOINT)\",\"replay_endpoint\":\"$(KV_EVENTS_REPLAY_ENDPOINT)\",\"topic\":\"kv@$(POD_IP):$(POD_PORT)@Qwen/Qwen2.5-0.5B-Instruct\"}",
+                            "--shutdown-timeout=30"
+                        ],
+                        "command": [
+                            "vllm",
+                            "serve"
+                        ],
+                        "env": [
+                            {
+                                "name": "DISAGGREGATEDSET_NAME",
+                                "value": "qwen25-pd-disagg"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_ROLE",
+                                "value": "prefill"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_SLICE",
+                                "value": "0"
+                            },
+                            {
+                                "name": "DISAGGREGATEDSET_REVISION",
+                                "value": "c1c08aea"
+                            },
+                            {
+                                "name": "LWS_LEADER_ADDRESS",
+                                "value": "qwen25-pd-disagg-0-c1c08aea-prefill-0.qwen25-pd-disagg-0-c1c08aea-prefill.llm-d-pd-lab"
+                            },
+                            {
+                                "name": "LWS_GROUP_SIZE",
+                                "value": "1"
+                            },
+                            {
+                                "name": "LWS_WORKER_INDEX",
+                                "value": "0"
+                            },
+                            {
+                                "name": "POD_IP",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "status.podIP"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_PORT",
+                                "value": "8000"
+                            },
+                            {
+                                "name": "VLLM_NIXL_SIDE_CHANNEL_HOST",
+                                "value": "$(POD_IP)"
+                            },
+                            {
+                                "name": "VLLM_NIXL_SIDE_CHANNEL_PORT",
+                                "value": "5600"
+                            },
+                            {
+                                "name": "UCX_TLS",
+                                "value": "tcp,sm,self"
+                            },
+                            {
+                                "name": "UCX_SOCKADDR_TLS_PRIORITY",
+                                "value": "sockcm"
+                            },
+                            {
+                                "name": "UCX_NET_DEVICES",
+                                "value": "all"
+                            },
+                            {
+                                "name": "KV_EVENTS_ENDPOINT",
+                                "value": "tcp://*:5556"
+                            },
+                            {
+                                "name": "KV_EVENTS_REPLAY_ENDPOINT",
+                                "value": "tcp://*:5559"
+                            },
+                            {
+                                "name": "DO_NOT_TRACK",
+                                "value": "1"
+                            },
+                            {
+                                "name": "VLLM_CPU_KVCACHE_SPACE",
+                                "value": "4"
+                            },
+                            {
+                                "name": "VLLM_CPU_NUM_OF_RESERVED_CPU",
+                                "value": "1"
+                            },
+                            {
+                                "name": "HF_HOME",
+                                "value": "/var/cache/huggingface"
+                            }
+                        ],
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": 8000,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "name": "vllm",
+                        "ports": [
+                            {
+                                "containerPort": 8000,
+                                "name": "modelserver",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5600,
+                                "name": "nixl",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5556,
+                                "name": "kv-events",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 5559,
+                                "name": "kv-replay",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/v1/models",
+                                "port": 8000,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "18",
+                                "memory": "36Gi"
+                            },
+                            "requests": {
+                                "cpu": "12",
+                                "memory": "20Gi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "add": [
+                                    "SYS_NICE"
+                                ]
+                            },
+                            "seccompProfile": {
+                                "type": "Unconfined"
+                            }
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 90,
+                            "httpGet": {
+                                "path": "/v1/models",
+                                "port": 8000,
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/huggingface",
+                                "name": "hf-cache"
+                            },
+                            {
+                                "mountPath": "/dev/shm",
+                                "name": "dshm"
+                            },
+                            {
+                                "mountPath": "/.cache",
+                                "name": "torch-compile-cache"
+                            },
+                            {
+                                "mountPath": "/.triton",
+                                "name": "triton-cache"
+                            },
+                            {
+                                "mountPath": "/.config",
+                                "name": "vllm-config"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4qlml",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "hostname": "qwen25-pd-disagg-0-c1c08aea-prefill-0",
+                "nodeName": "gke-llm-d-pd-lab-prefill-pool-e545f7f2-fh2r",
+                "nodeSelector": {
+                    "llm-d.ai/pd-role": "prefill"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "subdomain": "qwen25-pd-disagg-0-c1c08aea-prefill",
+                "terminationGracePeriodSeconds": 60,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "hostPath": {
+                            "path": "/var/cache/huggingface",
+                            "type": "DirectoryOrCreate"
+                        },
+                        "name": "hf-cache"
+                    },
+                    {
+                        "emptyDir": {
+                            "medium": "Memory",
+                            "sizeLimit": "4Gi"
+                        },
+                        "name": "dshm"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "torch-compile-cache"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "triton-cache"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "vllm-config"
+                    },
+                    {
+                        "name": "kube-api-access-4qlml",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "12",
+                    "memory": "20Gi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:39Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:39Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:56:09Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:56:09Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-10-27T08:53:39Z",
+                        "observedGeneration": 2,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "12",
+                            "memory": "20Gi"
+                        },
+                        "containerID": "containerd://b561ec2f87a54114507d8f8212bb0d6c7855a021988a72f600e429594740bf9e",
+                        "image": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1",
+                        "imageID": "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl@sha256:6a5fa7ee57d781608e954d84e86b9406e03506f20880b97abffe4f53a797007c",
+                        "lastState": {},
+                        "name": "vllm",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "18",
+                                "memory": "36Gi"
+                            },
+                            "requests": {
+                                "cpu": "12",
+                                "memory": "20Gi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-10-27T08:54:05Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/cache/huggingface",
+                                "name": "hf-cache"
+                            },
+                            {
+                                "mountPath": "/dev/shm",
+                                "name": "dshm"
+                            },
+                            {
+                                "mountPath": "/.cache",
+                                "name": "torch-compile-cache"
+                            },
+                            {
+                                "mountPath": "/.triton",
+                                "name": "triton-cache"
+                            },
+                            {
+                                "mountPath": "/.config",
+                                "name": "vllm-config"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-4qlml",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.14.0.6",
+                "hostIPs": [
+                    {
+                        "ip": "10.14.0.6"
+                    }
+                ],
+                "observedGeneration": 2,
+                "phase": "Running",
+                "podIP": "10.24.2.8",
+                "podIPs": [
+                    {
+                        "ip": "10.24.2.8"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "18",
+                        "memory": "36Gi"
+                    },
+                    "requests": {
+                        "cpu": "11984m",
+                        "memory": "20Gi"
+                    }
+                },
+                "startTime": "2026-10-27T08:53:39Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

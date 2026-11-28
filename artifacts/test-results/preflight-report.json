@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-10-27T07:55:12.710022+00:00",
+  "project_id": "your-gcp-project-id",
+  "region": "us-west4",
+  "zone": "us-west4-a",
+  "cluster_name": "llm-d-pd-lab",
+  "active_account": "user@example.com",
+  "existing_clusters": [],
+  "quotas": {
+    "GPUS_ALL_REGIONS": {
+      "limit": 1.0,
+      "usage": 0.0
+    },
+    "NVIDIA_L4_GPUS": {
+      "limit": 1.0,
+      "usage": 0.0
+    },
+    "NVIDIA_T4_GPUS": {
+      "limit": 1.0,
+      "usage": 0.0
+    },
+    "PREEMPTIBLE_CPUS": {
+      "limit": 0.0,
+      "usage": 0.0
+    },
+    "C3_CPUS": {
+      "limit": 50.0,
+      "usage": 0.0
+    },
+    "CPUS_ALL_REGIONS": {
+      "limit": 300.0,
+      "usage": 0.0
+    },
+    "CPUS": {
+      "limit": 200.0,
+      "usage": 0.0
+    },
+    "SSD_TOTAL_GB": {
+      "limit": 500.0,
+      "usage": 0.0
+    },
+    "IN_USE_ADDRESSES": {
+      "limit": 8.0,
+      "usage": 0.0
+    }
+  },
+  "feasibility": {
+    "two_concurrent_gpu_worker_nodes_feasible": false,
+    "gpu_blocker_reason": "Project-wide GPUS_ALL_REGIONS limit is 1.0 (< 2 required for separate prefill and decode GPU nodes) and regional PREEMPTIBLE_CPUS limit is 0.0.",
+    "two_concurrent_c3_amx_worker_nodes_feasible": true,
+    "selected_deployment_profile": "cpu-amx-nixl-tcp",
+    "selected_worker_machine_type": "c3-standard-22",
+    "selected_system_machine_type": "e2-standard-4",
+    "selected_nixl_transport": "UCX TCP (DRAM registration, development/test transport)",
+    "estimated_hourly_cost_usd": {
+      "system_pool_1x_e2_standard_4": 0.134,
+      "prefill_pool_1x_c3_standard_22": 1.161,
+      "decode_pool_1x_c3_standard_22": 1.161,
+      "persistent_disks_250gb_pd_balanced": 0.035,
+      "cloud_nat_gateway": 0.045,
+      "total_hourly_usd": 2.536,
+      "total_daily_usd": 60.86
+    }
+  }
+}

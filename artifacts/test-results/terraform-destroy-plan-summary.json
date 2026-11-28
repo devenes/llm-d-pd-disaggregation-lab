@@ -1,0 +1,222 @@
+{
+  "timestamp": "2026-10-27T11:42:17.662208+00:00",
+  "terraform_version": "1.16.5",
+  "workspace": "default",
+  "project_id": "your-gcp-project-id",
+  "region": "us-west4",
+  "zone": "us-west4-a",
+  "ownership_boundary": "llm-d-pd-disaggregation-lab (cluster_name=llm-d-pd-lab)",
+  "total_resources_to_destroy": 25,
+  "shared_gcp_apis_preserved_on_destroy": true,
+  "unexpected_resources_detected": [],
+  "ownership_verified": true,
+  "planned_deletions": [
+    {
+      "address": "google_artifact_registry_repository.pd_lab",
+      "type": "google_artifact_registry_repository",
+      "name": "llm-d-pd-lab",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_compute_firewall.allow_internal",
+      "type": "google_compute_firewall",
+      "name": "llm-d-pd-lab-allow-internal",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_compute_network.vpc",
+      "type": "google_compute_network",
+      "name": "llm-d-pd-lab-vpc",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_compute_router.router",
+      "type": "google_compute_router",
+      "name": "llm-d-pd-lab-router",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_compute_router_nat.nat",
+      "type": "google_compute_router_nat",
+      "name": "llm-d-pd-lab-nat",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_compute_subnetwork.nodes",
+      "type": "google_compute_subnetwork",
+      "name": "llm-d-pd-lab-nodes",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_container_cluster.primary",
+      "type": "google_container_cluster",
+      "name": "llm-d-pd-lab",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.decode_pool",
+      "type": "google_container_node_pool",
+      "name": "decode-pool",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.prefill_pool",
+      "type": "google_container_node_pool",
+      "name": "prefill-pool",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.system_pool",
+      "type": "google_container_node_pool",
+      "name": "system-pool",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/artifactregistry.reader\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/artifactregistry.reader",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/cloudtrace.agent\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/cloudtrace.agent",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/container.defaultNodeServiceAccount\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/container.defaultNodeServiceAccount",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/logging.logWriter\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/logging.logWriter",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/monitoring.metricWriter\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/monitoring.metricWriter",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/monitoring.viewer\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/monitoring.viewer",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/stackdriver.resourceMetadata.writer\"]",
+      "type": "google_project_iam_member",
+      "name": "roles/stackdriver.resourceMetadata.writer",
+      "actions": [
+        "delete"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"artifactregistry.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "artifactregistry.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"cloudtrace.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "cloudtrace.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"compute.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "compute.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"container.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "container.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"iam.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "iam.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"logging.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "logging.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_project_service.required[\"monitoring.googleapis.com\"]",
+      "type": "google_project_service",
+      "name": "monitoring.googleapis.com",
+      "actions": [
+        "delete"
+      ],
+      "disable_on_destroy": false
+    },
+    {
+      "address": "google_service_account.node_sa",
+      "type": "google_service_account",
+      "name": "projects/your-gcp-project-id/serviceAccounts/llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com",
+      "actions": [
+        "delete"
+      ]
+    }
+  ]
+}

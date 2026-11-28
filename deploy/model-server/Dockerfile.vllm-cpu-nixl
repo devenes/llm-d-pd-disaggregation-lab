@@ -1,0 +1,8 @@
+# Custom vLLM CPU + NIXL image for real DRAM-to-DRAM KV-cache transfer over UCX TCP.
+# Base image: docker.io/vllm/vllm-openai-cpu:v0.31.0 (PyTorch 2.13.0+cpu, Intel AMX BF16)
+# Adds nixl==1.5.1 and nixl-cu12==1.5.1 with --no-deps so PyTorch CPU is preserved
+# while bundling NIXL 1.5.1 and its self-contained OpenUCX backend for DRAM transfers.
+FROM docker.io/vllm/vllm-openai-cpu:v0.31.0
+
+RUN pip install --no-cache-dir --no-deps nixl==1.5.1 nixl-cu12==1.5.1 \
+    && python3 -c "import nixl._api as nixl_api; cfg = nixl_api.nixl_agent_config(backends=['UCX']); agent = nixl_api.nixl_agent('build_verify', cfg); print('Verified NIXL 1.5.1 UCX backend on CPU:', agent)"

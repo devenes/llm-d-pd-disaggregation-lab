@@ -1,0 +1,1426 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # google_artifact_registry_repository.pd_lab will be destroyed
+  - resource "google_artifact_registry_repository" "pd_lab" {
+      - cleanup_policy_dry_run = false -> null
+      - create_time            = "2026-10-27T08:25:42.790785Z" -> null
+      - deletion_policy        = "DELETE" -> null
+      - description            = "Container images for llm-d P/D Disaggregation Lab (vLLM+NIXL, Go Backend, and React UI)" -> null
+      - effective_labels       = {
+          - "accelerator-type"           = "cpu-amx-nixl"
+          - "deployment-tier"            = "cpu-amx-nixl-tcp"
+          - "goog-terraform-provisioned" = "true"
+          - "managed-by"                 = "terraform"
+          - "project"                    = "llm-d-pd-disaggregation-lab"
+        } -> null
+      - format                 = "DOCKER" -> null
+      - id                     = "projects/your-gcp-project-id/locations/us-west4/repositories/llm-d-pd-lab" -> null
+      - labels                 = {
+          - "accelerator-type" = "cpu-amx-nixl"
+          - "deployment-tier"  = "cpu-amx-nixl-tcp"
+          - "managed-by"       = "terraform"
+          - "project"          = "llm-d-pd-disaggregation-lab"
+        } -> null
+      - location               = "us-west4" -> null
+      - mode                   = "STANDARD_REPOSITORY" -> null
+      - name                   = "llm-d-pd-lab" -> null
+      - project                = "your-gcp-project-id" -> null
+      - registry_uri           = "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab" -> null
+      - repository_id          = "llm-d-pd-lab" -> null
+      - terraform_labels       = {
+          - "accelerator-type"           = "cpu-amx-nixl"
+          - "deployment-tier"            = "cpu-amx-nixl-tcp"
+          - "goog-terraform-provisioned" = "true"
+          - "managed-by"                 = "terraform"
+          - "project"                    = "llm-d-pd-disaggregation-lab"
+        } -> null
+      - update_time            = "2026-10-27T11:22:30.941994Z" -> null
+        # (1 unchanged attribute hidden)
+
+      - vulnerability_scanning_config {
+          - enablement_state        = "SCANNING_DISABLED" -> null
+          - enablement_state_reason = "API containerscanning.googleapis.com is not enabled." -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # google_compute_firewall.allow_internal will be destroyed
+  - resource "google_compute_firewall" "allow_internal" {
+      - creation_timestamp      = "2026-10-27T01:25:53.591-07:00" -> null
+      - deletion_policy         = "DELETE" -> null
+      - destination_ranges      = [] -> null
+      - direction               = "INGRESS" -> null
+      - disabled                = false -> null
+      - id                      = "projects/your-gcp-project-id/global/firewalls/llm-d-pd-lab-allow-internal" -> null
+      - name                    = "llm-d-pd-lab-allow-internal" -> null
+      - network                 = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+      - priority                = 1000 -> null
+      - project                 = "your-gcp-project-id" -> null
+      - self_link               = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/firewalls/llm-d-pd-lab-allow-internal" -> null
+      - source_ranges           = [
+          - "10.14.0.0/24",
+          - "10.24.0.0/16",
+          - "10.34.0.0/20",
+        ] -> null
+      - source_service_accounts = [] -> null
+      - source_tags             = [] -> null
+      - target_service_accounts = [] -> null
+      - target_tags             = [] -> null
+        # (1 unchanged attribute hidden)
+
+      - allow {
+          - ports    = [
+              - "80",
+              - "443",
+              - "1024-65535",
+            ] -> null
+          - protocol = "tcp" -> null
+        }
+      - allow {
+          - ports    = [] -> null
+          - protocol = "icmp" -> null
+        }
+    }
+
+  # google_compute_network.vpc will be destroyed
+  - resource "google_compute_network" "vpc" {
+      - auto_create_subnetworks                   = false -> null
+      - bgp_always_compare_med                    = false -> null
+      - bgp_best_path_selection_mode              = "LEGACY" -> null
+      - delete_bgp_always_compare_med             = false -> null
+      - delete_default_routes_on_create           = false -> null
+      - deletion_policy                           = "DELETE" -> null
+      - enable_ula_internal_ipv6                  = false -> null
+      - id                                        = "projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+      - mtu                                       = 0 -> null
+      - name                                      = "llm-d-pd-lab-vpc" -> null
+      - network_firewall_policy_enforcement_order = "AFTER_CLASSIC_FIREWALL" -> null
+      - network_id                                = "1569254183944445674" -> null
+      - numeric_id                                = "1569254183944445674" -> null
+      - project                                   = "your-gcp-project-id" -> null
+      - routing_mode                              = "REGIONAL" -> null
+      - self_link                                 = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # google_compute_router.router will be destroyed
+  - resource "google_compute_router" "router" {
+      - creation_timestamp            = "2026-10-27T01:25:53.825-07:00" -> null
+      - deletion_policy               = "DELETE" -> null
+      - encrypted_interconnect_router = false -> null
+      - id                            = "projects/your-gcp-project-id/regions/us-west4/routers/llm-d-pd-lab-router" -> null
+      - name                          = "llm-d-pd-lab-router" -> null
+      - network                       = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+      - project                       = "your-gcp-project-id" -> null
+      - region                        = "us-west4" -> null
+      - self_link                     = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/regions/us-west4/routers/llm-d-pd-lab-router" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # google_compute_router_nat.nat will be destroyed
+  - resource "google_compute_router_nat" "nat" {
+      - deletion_policy                      = "DELETE" -> null
+      - drain_nat_ips                        = [] -> null
+      - enable_dynamic_port_allocation       = false -> null
+      - enable_endpoint_independent_mapping  = false -> null
+      - endpoint_types                       = [
+          - "ENDPOINT_TYPE_VM",
+        ] -> null
+      - icmp_idle_timeout_sec                = 30 -> null
+      - id                                   = "your-gcp-project-id/us-west4/llm-d-pd-lab-router/llm-d-pd-lab-nat" -> null
+      - max_ports_per_vm                     = 0 -> null
+      - min_ports_per_vm                     = 0 -> null
+      - name                                 = "llm-d-pd-lab-nat" -> null
+      - nat_ip_allocate_option               = "AUTO_ONLY" -> null
+      - nat_ips                              = [] -> null
+      - project                              = "your-gcp-project-id" -> null
+      - region                               = "us-west4" -> null
+      - router                               = "llm-d-pd-lab-router" -> null
+      - source_subnetwork_ip_ranges_to_nat   = "ALL_SUBNETWORKS_ALL_IP_RANGES" -> null
+      - tcp_established_idle_timeout_sec     = 1200 -> null
+      - tcp_time_wait_timeout_sec            = 120 -> null
+      - tcp_transitory_idle_timeout_sec      = 30 -> null
+      - type                                 = "PUBLIC" -> null
+      - udp_idle_timeout_sec                 = 30 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # google_compute_subnetwork.nodes will be destroyed
+  - resource "google_compute_subnetwork" "nodes" {
+      - allow_subnet_cidr_routes_overlap = false -> null
+      - creation_timestamp               = "2026-10-27T01:25:54.509-07:00" -> null
+      - deletion_policy                  = "DELETE" -> null
+      - gateway_address                  = "10.14.0.1" -> null
+      - id                               = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+      - ip_cidr_range                    = "10.14.0.0/24" -> null
+      - name                             = "llm-d-pd-lab-nodes" -> null
+      - network                          = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+      - private_ip_google_access         = true -> null
+      - private_ipv6_google_access       = "DISABLE_GOOGLE_ACCESS" -> null
+      - project                          = "your-gcp-project-id" -> null
+      - purpose                          = "PRIVATE" -> null
+      - region                           = "us-west4" -> null
+      - self_link                        = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+      - stack_type                       = "IPV4_ONLY" -> null
+      - subnetwork_id                    = 7568334069135433469 -> null
+        # (11 unchanged attributes hidden)
+
+      - secondary_ip_range {
+          - ip_cidr_range           = "10.24.0.0/16" -> null
+          - range_name              = "pods" -> null
+            # (1 unchanged attribute hidden)
+        }
+      - secondary_ip_range {
+          - ip_cidr_range           = "10.34.0.0/20" -> null
+          - range_name              = "services" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # google_container_cluster.primary will be destroyed
+  - resource "google_container_cluster" "primary" {
+      - autopilot_privileged_admission           = [] -> null
+      - cluster_ipv4_cidr                        = "10.24.0.0/16" -> null
+      - default_max_pods_per_node                = 110 -> null
+      - deletion_policy                          = "DELETE" -> null
+      - deletion_protection                      = false -> null
+      - disable_l4_lb_firewall_reconciliation    = false -> null
+      - effective_labels                         = {
+          - "accelerator-type"           = "cpu-amx-nixl"
+          - "deployment-tier"            = "cpu-amx-nixl-tcp"
+          - "goog-terraform-provisioned" = "true"
+          - "managed-by"                 = "terraform"
+          - "project"                    = "llm-d-pd-disaggregation-lab"
+        } -> null
+      - enable_autopilot                         = false -> null
+      - enable_cilium_clusterwide_network_policy = false -> null
+      - enable_fqdn_network_policy               = false -> null
+      - enable_intranode_visibility              = false -> null
+      - enable_kubernetes_alpha                  = false -> null
+      - enable_l4_ilb_subsetting                 = false -> null
+      - enable_legacy_abac                       = false -> null
+      - enable_multi_networking                  = false -> null
+      - enable_shielded_nodes                    = true -> null
+      - enable_tpu                               = false -> null
+      - endpoint                                 = "136.85.253.129" -> null
+      - id                                       = "projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab" -> null
+      - initial_node_count                       = 1 -> null
+      - label_fingerprint                        = "e5494be3" -> null
+      - location                                 = "us-west4-a" -> null
+      - logging_service                          = "logging.googleapis.com/kubernetes" -> null
+      - master_version                           = "1.36.4-gke.2046003" -> null
+      - monitoring_service                       = "monitoring.googleapis.com/kubernetes" -> null
+      - name                                     = "llm-d-pd-lab" -> null
+      - network                                  = "projects/your-gcp-project-id/global/networks/llm-d-pd-lab-vpc" -> null
+      - networking_mode                          = "VPC_NATIVE" -> null
+      - node_locations                           = [] -> null
+      - node_version                             = "1.36.4-gke.2046003" -> null
+      - project                                  = "your-gcp-project-id" -> null
+      - remove_default_node_pool                 = true -> null
+      - resource_labels                          = {
+          - "accelerator-type" = "cpu-amx-nixl"
+          - "deployment-tier"  = "cpu-amx-nixl-tcp"
+          - "managed-by"       = "terraform"
+          - "project"          = "llm-d-pd-disaggregation-lab"
+        } -> null
+      - self_link                                = "https://container.googleapis.com/v1beta1/projects/your-gcp-project-id/zones/us-west4-a/clusters/llm-d-pd-lab" -> null
+      - services_ipv4_cidr                       = "10.34.0.0/20" -> null
+      - subnetwork                               = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+      - terraform_labels                         = {
+          - "accelerator-type"           = "cpu-amx-nixl"
+          - "deployment-tier"            = "cpu-amx-nixl-tcp"
+          - "goog-terraform-provisioned" = "true"
+          - "managed-by"                 = "terraform"
+          - "project"                    = "llm-d-pd-disaggregation-lab"
+        } -> null
+        # (6 unchanged attributes hidden)
+
+      - addons_config {
+          - dns_cache_config {
+              - enabled = true -> null
+            }
+          - gce_persistent_disk_csi_driver_config {
+              - enabled = true -> null
+            }
+          - gcp_filestore_csi_driver_config {
+              - enabled = true -> null
+            }
+          - network_policy_config {
+              - disabled = true -> null
+            }
+          - node_readiness_config {
+              - enabled = false -> null
+            }
+        }
+
+      - anonymous_authentication_config {
+          - mode = "LIMITED" -> null
+        }
+
+      - binary_authorization {
+          - enabled         = false -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - cluster_autoscaling {
+          - auto_provisioning_locations   = [] -> null
+          - autoscaling_profile           = "BALANCED" -> null
+          - default_compute_class_enabled = false -> null
+          - enabled                       = false -> null
+
+          - auto_provisioning_defaults {
+              - disk_size         = 0 -> null
+              - image_type        = "COS_CONTAINERD" -> null
+              - oauth_scopes      = [
+                  - "https://www.googleapis.com/auth/devstorage.read_only",
+                  - "https://www.googleapis.com/auth/logging.write",
+                  - "https://www.googleapis.com/auth/monitoring",
+                  - "https://www.googleapis.com/auth/service.management.readonly",
+                  - "https://www.googleapis.com/auth/servicecontrol",
+                  - "https://www.googleapis.com/auth/trace.append",
+                ] -> null
+              - service_account   = "default" -> null
+                # (3 unchanged attributes hidden)
+
+              - management {
+                  - auto_repair     = true -> null
+                  - auto_upgrade    = true -> null
+                  - upgrade_options = [] -> null
+                }
+            }
+        }
+
+      - cluster_telemetry {
+          - type = "ENABLED" -> null
+        }
+
+      - control_plane_endpoints_config {
+          - dns_endpoint_config {
+              - allow_external_traffic    = false -> null
+              - enable_k8s_certs_via_dns  = false -> null
+              - enable_k8s_tokens_via_dns = false -> null
+              - endpoint                  = "gke-4bc897914ab448b3b8d664f392f2d56ce3b9-123456789012.us-west4-a.gke.goog" -> null
+            }
+          - ip_endpoints_config {
+              - enabled = true -> null
+            }
+        }
+
+      - database_encryption {
+          - state    = "DECRYPTED" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - default_snat_status {
+          - disabled = false -> null
+        }
+
+      - enterprise_config {
+          - cluster_tier = "STANDARD" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - ip_allocation_policy {
+          - cluster_ipv4_cidr_block       = "10.24.0.0/16" -> null
+          - cluster_secondary_range_name  = "pods" -> null
+          - services_ipv4_cidr_block      = "10.34.0.0/20" -> null
+          - services_secondary_range_name = "services" -> null
+          - stack_type                    = "IPV4" -> null
+
+          - network_tier_config {
+              - network_tier = "NETWORK_TIER_DEFAULT" -> null
+            }
+
+          - pod_cidr_overprovision_config {
+              - disabled = false -> null
+            }
+        }
+
+      - logging_config {
+          - enable_components = [
+              - "SYSTEM_COMPONENTS",
+              - "WORKLOADS",
+            ] -> null
+        }
+
+      - master_auth {
+          - cluster_ca_certificate = "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMRENDQXBTZ0F3SUJBZ0lRU2cyckszS21ZUDlVNFppMTdjdVFvVEFOQmdrcWhraUc5dzBCQVFzRkFEQXYKTVMwd0t3WURWUVFERXlSbFlUUTVabVk1WWkxalpHTmxMVFJoTjJFdE9URTFOQzFtTVRNMk1tRTBOR1EzWkRZdwpJQmNOTWpZeE1ESTNNRGN5TmpJd1doZ1BNakExTmpFd01Ua3dPREkyTWpCYU1DOHhMVEFyQmdOVkJBTVRKR1ZoCk5EbG1aamxpTFdOa1kyVXROR0UzWVMwNU1UVTBMV1l4TXpZeVlUUTBaRGRrTmpDQ0FhSXdEUVlKS29aSWh2Y04KQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU01NTZjMHVwWUtpeUFwb2F4cFJ5bHJxajBvNkdNOXdXNTBRWkRFZQpXdDM5RVJ0cVlJL2M1S1RaZWRJakl3YTZ0SForWkhIK08rYzhmWTU3Z2Jic3ovdVYxWEQwQ0dtQmpCbUswMFUxClFUTU1qMnM0SVVrTkZTRG5oNUV1eHEzMzlkbllyQmlpazlBRmQ4RG44QkpOMXFVUGkxelRYV09IOVhRdjYrT0cKNU1hMEo5R2JONEhYZXYzRTg5YzNPWEpKT0J6TVlvYjRoOHNxOTZxZnQwV2pzaUhSMldjSFFVcEdRazZucFBOYgpTMG5PSHZ4VnJYd21YRW1ZbTJxRk96RzlLWURBMTBjeEtDUEJVL3d0RVNwd3pyN0tLcWlVY2hETis3QStEYkcyCldjTWdDWkRFK2FSWWJESVFJejhKOVoybnFFaW1scFZiREsvOTR4RkhHNm96cXpSMEZjVkV0YVh0RW1EbzczVnUKTm1YT28rQUNJZzErTGV3Zy95cmpUbG0zblcybUpVbmN4Skp4cUFFNFEyK0w1NjgzZ2prcmRwcjVJbEtvVE9tSgplWmJsYlg4Y0JjbU9tMDZHZFFHY3B2SWRYb0tKRUhDbDd4VEdHVml4K0prRnlmUUxrREJESHoyVjJBUkQxTjRGCklQNkRSYTBNVlVCL3lta0kvNVpIVUhHVmRRSURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQWdRd0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVUzcURVTHFOS0k5RUE3UjNDNmFZZ24zNDdKcUV3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dHQkFHbnQ5ZmlHUEloV0JRdnRPeldMby80dFNya2hGNzVHbzhSbTQzNU14aW5ICjlHTElPTEliZ0dEclRieStJTUxmUVB5WVlzajZJQW0zMzZRa1l3S1RmSGh6eE45ak5nUzZYb2k5UXVsY3lEM2sKTndNaFREcEpQTzlhWnhXTlV2bVo3QXZpemsrRDJJVWpHQnFrdFVpMEtCMHRpcmhtSHZDV3pCbkJQcHJMMXJsdwpPYVc0NklRRXJlVFBKZ2pPSWlOdUhYeFdnRTY0R1JycWl0YVd5bW8xR2tyOGFKbUEwWnpaVldYeE0zMm84OXp1CmFKWVZpaUFDanRYbGpLWXNwUUp0dmpxbEZsSFQ2ZHpRdC82QzRQNm5tR1ZQTURSdEUvUWRuY3JlZ1ZRMmVzNFQKS2dDaENac2lYSFZ5MHdqcDRzU1p4ZlBReWJjSWpzamxjR2U3SFQvRGkxNzl2UVYzUHpZdnAyaUN1QWx0b0ZMMApSOWk5MXh3Y3RiSDF0R0V4QXlPOTdiZ2dGc2JwNTViOHZUZVZNZXpZR2ZQRFowem9mNXBXZWw2cEZrMzNmUkppCnFiNnNqQ014aVQ1RnAzSGx0TEVmbWNRcUFLRk42Rm1vdTY1WExPeE05YXVkdi8ySmxpbkY3bzhCVExySlVDNmYKZWdXcUNjUnFoMmJURVUySENnR1h3QT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K" -> null
+            # (2 unchanged attributes hidden)
+
+          - client_certificate_config {
+              - issue_client_certificate = false -> null
+            }
+        }
+
+      - monitoring_config {
+          - enable_components = [
+              - "SYSTEM_COMPONENTS",
+            ] -> null
+
+          - advanced_datapath_observability_config {
+              - enable_metrics = false -> null
+              - enable_relay   = false -> null
+            }
+
+          - managed_prometheus {
+              - enabled = true -> null
+
+              - auto_monitoring_config {
+                  - scope = "ALL" -> null
+                }
+            }
+        }
+
+      - network_policy {
+          - enabled  = false -> null
+          - provider = "PROVIDER_UNSPECIFIED" -> null
+        }
+
+      - node_config {
+          - disk_size_gb                = 100 -> null
+          - disk_type                   = "pd-balanced" -> null
+          - effective_taints            = [] -> null
+          - enable_confidential_storage = false -> null
+          - flex_start                  = false -> null
+          - image_type                  = "COS_CONTAINERD" -> null
+          - labels                      = {
+              - "accelerator-type"    = "cpu-amx-nixl"
+              - "deployment-tier"     = "cpu-amx-nixl-tcp"
+              - "llm-d.ai/cpu-family" = "intel-sapphire-rapids"
+              - "llm-d.ai/node-role"  = "decode"
+              - "llm-d.ai/pd-role"    = "decode"
+              - "managed-by"          = "terraform"
+              - "project"             = "llm-d-pd-disaggregation-lab"
+              - "role"                = "decode"
+            } -> null
+          - local_ssd_count             = 0 -> null
+          - logging_variant             = "DEFAULT" -> null
+          - machine_type                = "c3-standard-22" -> null
+          - metadata                    = {
+              - "disable-legacy-endpoints" = "true"
+            } -> null
+          - oauth_scopes                = [
+              - "https://www.googleapis.com/auth/cloud-platform",
+            ] -> null
+          - preemptible                 = false -> null
+          - resource_labels             = {
+              - "goog-gke-node-pool-provisioning-model" = "on-demand"
+            } -> null
+          - resource_manager_tags       = {} -> null
+          - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+          - spot                        = false -> null
+          - storage_pools               = [] -> null
+          - tags                        = [] -> null
+            # (6 unchanged attributes hidden)
+
+          - boot_disk {
+              - disk_type              = "pd-balanced" -> null
+              - provisioned_iops       = 0 -> null
+              - provisioned_throughput = 0 -> null
+              - size_gb                = 100 -> null
+            }
+
+          - kubelet_config {
+              - allowed_unsafe_sysctls                      = [] -> null
+              - container_log_max_files                     = 0 -> null
+              - cpu_cfs_quota                               = false -> null
+              - eviction_max_pod_grace_period_seconds       = 0 -> null
+              - image_gc_high_threshold_percent             = 0 -> null
+              - image_gc_low_threshold_percent              = 0 -> null
+              - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+              - max_parallel_image_pulls                    = 3 -> null
+              - pod_pids_limit                              = 0 -> null
+              - shutdown_grace_period_critical_pods_seconds = 0 -> null
+              - shutdown_grace_period_seconds               = 0 -> null
+              - single_process_oom_kill                     = false -> null
+                # (5 unchanged attributes hidden)
+            }
+
+          - node_image_config {
+              - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+              - image_project = "gke-node-images" -> null
+            }
+
+          - shielded_instance_config {
+              - enable_integrity_monitoring = true -> null
+              - enable_secure_boot          = true -> null
+            }
+
+          - windows_node_config {
+                # (1 unchanged attribute hidden)
+            }
+
+          - workload_metadata_config {
+              - mode = "GKE_METADATA" -> null
+            }
+        }
+
+      - node_creation_config {
+          - node_creation_mode = "VIA_KUBELET" -> null
+        }
+
+      - node_pool {
+          - ignore_node_count_changes   = false -> null
+          - initial_node_count          = 1 -> null
+          - instance_group_urls         = [
+              - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-decode-pool-54aaddd1-grp",
+            ] -> null
+          - managed_instance_group_urls = [
+              - "https://www.googleapis.com/compute/beta/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-decode-pool-54aaddd1-grp",
+            ] -> null
+          - max_pods_per_node           = 110 -> null
+          - name                        = "decode-pool" -> null
+          - node_count                  = 1 -> null
+          - node_locations              = [
+              - "us-west4-a",
+            ] -> null
+          - version                     = "1.36.4-gke.2046003" -> null
+            # (1 unchanged attribute hidden)
+
+          - management {
+              - auto_repair  = true -> null
+              - auto_upgrade = true -> null
+            }
+
+          - network_config {
+              - create_pod_range            = false -> null
+              - enable_private_nodes        = false -> null
+              - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+              - pod_range                   = "pods" -> null
+              - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+                # (1 unchanged attribute hidden)
+            }
+
+          - node_config {
+              - disk_size_gb                = 100 -> null
+              - disk_type                   = "pd-balanced" -> null
+              - effective_taints            = [] -> null
+              - enable_confidential_storage = false -> null
+              - flex_start                  = false -> null
+              - image_type                  = "COS_CONTAINERD" -> null
+              - labels                      = {
+                  - "accelerator-type"    = "cpu-amx-nixl"
+                  - "deployment-tier"     = "cpu-amx-nixl-tcp"
+                  - "llm-d.ai/cpu-family" = "intel-sapphire-rapids"
+                  - "llm-d.ai/node-role"  = "decode"
+                  - "llm-d.ai/pd-role"    = "decode"
+                  - "managed-by"          = "terraform"
+                  - "project"             = "llm-d-pd-disaggregation-lab"
+                  - "role"                = "decode"
+                } -> null
+              - local_ssd_count             = 0 -> null
+              - logging_variant             = "DEFAULT" -> null
+              - machine_type                = "c3-standard-22" -> null
+              - metadata                    = {
+                  - "disable-legacy-endpoints" = "true"
+                } -> null
+              - oauth_scopes                = [
+                  - "https://www.googleapis.com/auth/cloud-platform",
+                ] -> null
+              - preemptible                 = false -> null
+              - resource_labels             = {
+                  - "goog-gke-node-pool-provisioning-model" = "on-demand"
+                } -> null
+              - resource_manager_tags       = {} -> null
+              - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+              - spot                        = false -> null
+              - storage_pools               = [] -> null
+              - tags                        = [] -> null
+                # (6 unchanged attributes hidden)
+
+              - boot_disk {
+                  - disk_type              = "pd-balanced" -> null
+                  - provisioned_iops       = 0 -> null
+                  - provisioned_throughput = 0 -> null
+                  - size_gb                = 100 -> null
+                }
+
+              - kubelet_config {
+                  - allowed_unsafe_sysctls                      = [] -> null
+                  - container_log_max_files                     = 0 -> null
+                  - cpu_cfs_quota                               = false -> null
+                  - eviction_max_pod_grace_period_seconds       = 0 -> null
+                  - image_gc_high_threshold_percent             = 0 -> null
+                  - image_gc_low_threshold_percent              = 0 -> null
+                  - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+                  - max_parallel_image_pulls                    = 3 -> null
+                  - pod_pids_limit                              = 0 -> null
+                  - shutdown_grace_period_critical_pods_seconds = 0 -> null
+                  - shutdown_grace_period_seconds               = 0 -> null
+                  - single_process_oom_kill                     = false -> null
+                    # (5 unchanged attributes hidden)
+                }
+
+              - node_image_config {
+                  - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+                  - image_project = "gke-node-images" -> null
+                }
+
+              - shielded_instance_config {
+                  - enable_integrity_monitoring = true -> null
+                  - enable_secure_boot          = true -> null
+                }
+
+              - windows_node_config {
+                    # (1 unchanged attribute hidden)
+                }
+
+              - workload_metadata_config {
+                  - mode = "GKE_METADATA" -> null
+                }
+            }
+
+          - upgrade_settings {
+              - max_surge       = 1 -> null
+              - max_unavailable = 0 -> null
+              - strategy        = "SURGE" -> null
+            }
+        }
+      - node_pool {
+          - ignore_node_count_changes   = false -> null
+          - initial_node_count          = 1 -> null
+          - instance_group_urls         = [
+              - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-system-pool-a6a0d7e5-grp",
+            ] -> null
+          - managed_instance_group_urls = [
+              - "https://www.googleapis.com/compute/beta/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-system-pool-a6a0d7e5-grp",
+            ] -> null
+          - max_pods_per_node           = 110 -> null
+          - name                        = "system-pool" -> null
+          - node_count                  = 1 -> null
+          - node_locations              = [
+              - "us-west4-a",
+            ] -> null
+          - version                     = "1.36.4-gke.2046003" -> null
+            # (1 unchanged attribute hidden)
+
+          - management {
+              - auto_repair  = true -> null
+              - auto_upgrade = true -> null
+            }
+
+          - network_config {
+              - create_pod_range            = false -> null
+              - enable_private_nodes        = false -> null
+              - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+              - pod_range                   = "pods" -> null
+              - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+                # (1 unchanged attribute hidden)
+            }
+
+          - node_config {
+              - disk_size_gb                = 50 -> null
+              - disk_type                   = "pd-balanced" -> null
+              - effective_taints            = [] -> null
+              - enable_confidential_storage = false -> null
+              - flex_start                  = false -> null
+              - image_type                  = "COS_CONTAINERD" -> null
+              - labels                      = {
+                  - "accelerator-type"   = "cpu-amx-nixl"
+                  - "deployment-tier"    = "cpu-amx-nixl-tcp"
+                  - "llm-d.ai/node-role" = "system"
+                  - "llm-d.ai/pd-role"   = "system"
+                  - "managed-by"         = "terraform"
+                  - "project"            = "llm-d-pd-disaggregation-lab"
+                  - "role"               = "system"
+                } -> null
+              - local_ssd_count             = 0 -> null
+              - logging_variant             = "DEFAULT" -> null
+              - machine_type                = "e2-standard-4" -> null
+              - metadata                    = {
+                  - "disable-legacy-endpoints" = "true"
+                } -> null
+              - oauth_scopes                = [
+                  - "https://www.googleapis.com/auth/cloud-platform",
+                ] -> null
+              - preemptible                 = false -> null
+              - resource_labels             = {
+                  - "goog-gke-node-pool-provisioning-model" = "on-demand"
+                } -> null
+              - resource_manager_tags       = {} -> null
+              - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+              - spot                        = false -> null
+              - storage_pools               = [] -> null
+              - tags                        = [] -> null
+                # (6 unchanged attributes hidden)
+
+              - boot_disk {
+                  - disk_type              = "pd-balanced" -> null
+                  - provisioned_iops       = 0 -> null
+                  - provisioned_throughput = 0 -> null
+                  - size_gb                = 50 -> null
+                }
+
+              - kubelet_config {
+                  - allowed_unsafe_sysctls                      = [] -> null
+                  - container_log_max_files                     = 0 -> null
+                  - cpu_cfs_quota                               = false -> null
+                  - eviction_max_pod_grace_period_seconds       = 0 -> null
+                  - image_gc_high_threshold_percent             = 0 -> null
+                  - image_gc_low_threshold_percent              = 0 -> null
+                  - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+                  - max_parallel_image_pulls                    = 3 -> null
+                  - pod_pids_limit                              = 0 -> null
+                  - shutdown_grace_period_critical_pods_seconds = 0 -> null
+                  - shutdown_grace_period_seconds               = 0 -> null
+                  - single_process_oom_kill                     = false -> null
+                    # (5 unchanged attributes hidden)
+                }
+
+              - node_image_config {
+                  - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+                  - image_project = "gke-node-images" -> null
+                }
+
+              - shielded_instance_config {
+                  - enable_integrity_monitoring = true -> null
+                  - enable_secure_boot          = true -> null
+                }
+
+              - windows_node_config {
+                    # (1 unchanged attribute hidden)
+                }
+
+              - workload_metadata_config {
+                  - mode = "GKE_METADATA" -> null
+                }
+            }
+
+          - upgrade_settings {
+              - max_surge       = 1 -> null
+              - max_unavailable = 0 -> null
+              - strategy        = "SURGE" -> null
+            }
+        }
+      - node_pool {
+          - ignore_node_count_changes   = false -> null
+          - initial_node_count          = 1 -> null
+          - instance_group_urls         = [
+              - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-prefill-pool-e545f7f2-grp",
+            ] -> null
+          - managed_instance_group_urls = [
+              - "https://www.googleapis.com/compute/beta/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-prefill-pool-e545f7f2-grp",
+            ] -> null
+          - max_pods_per_node           = 110 -> null
+          - name                        = "prefill-pool" -> null
+          - node_count                  = 1 -> null
+          - node_locations              = [
+              - "us-west4-a",
+            ] -> null
+          - version                     = "1.36.4-gke.2046003" -> null
+            # (1 unchanged attribute hidden)
+
+          - management {
+              - auto_repair  = true -> null
+              - auto_upgrade = true -> null
+            }
+
+          - network_config {
+              - create_pod_range            = false -> null
+              - enable_private_nodes        = false -> null
+              - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+              - pod_range                   = "pods" -> null
+              - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+                # (1 unchanged attribute hidden)
+            }
+
+          - node_config {
+              - disk_size_gb                = 100 -> null
+              - disk_type                   = "pd-balanced" -> null
+              - effective_taints            = [] -> null
+              - enable_confidential_storage = false -> null
+              - flex_start                  = false -> null
+              - image_type                  = "COS_CONTAINERD" -> null
+              - labels                      = {
+                  - "accelerator-type"    = "cpu-amx-nixl"
+                  - "deployment-tier"     = "cpu-amx-nixl-tcp"
+                  - "llm-d.ai/cpu-family" = "intel-sapphire-rapids"
+                  - "llm-d.ai/node-role"  = "prefill"
+                  - "llm-d.ai/pd-role"    = "prefill"
+                  - "managed-by"          = "terraform"
+                  - "project"             = "llm-d-pd-disaggregation-lab"
+                  - "role"                = "prefill"
+                } -> null
+              - local_ssd_count             = 0 -> null
+              - logging_variant             = "DEFAULT" -> null
+              - machine_type                = "c3-standard-22" -> null
+              - metadata                    = {
+                  - "disable-legacy-endpoints" = "true"
+                } -> null
+              - oauth_scopes                = [
+                  - "https://www.googleapis.com/auth/cloud-platform",
+                ] -> null
+              - preemptible                 = false -> null
+              - resource_labels             = {
+                  - "goog-gke-node-pool-provisioning-model" = "on-demand"
+                } -> null
+              - resource_manager_tags       = {} -> null
+              - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+              - spot                        = false -> null
+              - storage_pools               = [] -> null
+              - tags                        = [] -> null
+                # (6 unchanged attributes hidden)
+
+              - boot_disk {
+                  - disk_type              = "pd-balanced" -> null
+                  - provisioned_iops       = 0 -> null
+                  - provisioned_throughput = 0 -> null
+                  - size_gb                = 100 -> null
+                }
+
+              - kubelet_config {
+                  - allowed_unsafe_sysctls                      = [] -> null
+                  - container_log_max_files                     = 0 -> null
+                  - cpu_cfs_quota                               = false -> null
+                  - eviction_max_pod_grace_period_seconds       = 0 -> null
+                  - image_gc_high_threshold_percent             = 0 -> null
+                  - image_gc_low_threshold_percent              = 0 -> null
+                  - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+                  - max_parallel_image_pulls                    = 3 -> null
+                  - pod_pids_limit                              = 0 -> null
+                  - shutdown_grace_period_critical_pods_seconds = 0 -> null
+                  - shutdown_grace_period_seconds               = 0 -> null
+                  - single_process_oom_kill                     = false -> null
+                    # (5 unchanged attributes hidden)
+                }
+
+              - node_image_config {
+                  - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+                  - image_project = "gke-node-images" -> null
+                }
+
+              - shielded_instance_config {
+                  - enable_integrity_monitoring = true -> null
+                  - enable_secure_boot          = true -> null
+                }
+
+              - windows_node_config {
+                    # (1 unchanged attribute hidden)
+                }
+
+              - workload_metadata_config {
+                  - mode = "GKE_METADATA" -> null
+                }
+            }
+
+          - upgrade_settings {
+              - max_surge       = 1 -> null
+              - max_unavailable = 0 -> null
+              - strategy        = "SURGE" -> null
+            }
+        }
+
+      - node_pool_auto_config {
+          - resource_manager_tags = {} -> null
+
+          - node_kubelet_config {
+              - insecure_kubelet_readonly_port_enabled = "FALSE" -> null
+            }
+        }
+
+      - node_pool_defaults {
+          - node_config_defaults {
+              - insecure_kubelet_readonly_port_enabled = "FALSE" -> null
+              - logging_variant                        = "DEFAULT" -> null
+            }
+        }
+
+      - notification_config {
+          - pubsub {
+              - enabled = false -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      - pod_autoscaling {
+          - hpa_profile = "PERFORMANCE" -> null
+        }
+
+      - pod_security_policy_config {
+          - enabled = false -> null
+        }
+
+      - private_cluster_config {
+          - enable_private_endpoint     = false -> null
+          - enable_private_nodes        = false -> null
+          - private_endpoint            = "10.14.0.2" -> null
+          - public_endpoint             = "136.85.253.129" -> null
+            # (3 unchanged attributes hidden)
+
+          - master_global_access_config {
+              - enabled = false -> null
+            }
+        }
+
+      - protect_config {
+          - workload_vulnerability_mode = "WORKLOAD_VULNERABILITY_MODE_UNSPECIFIED" -> null
+
+          - workload_config {
+              - audit_mode = "BASIC" -> null
+            }
+        }
+
+      - rbac_binding_config {
+          - enable_insecure_binding_system_authenticated   = true -> null
+          - enable_insecure_binding_system_unauthenticated = true -> null
+        }
+
+      - release_channel {
+          - channel = "REGULAR" -> null
+        }
+
+      - secret_manager_config {
+          - enabled = false -> null
+        }
+
+      - secret_sync_config {
+          - enabled = false -> null
+        }
+
+      - security_posture_config {
+          - mode               = "BASIC" -> null
+          - vulnerability_mode = "VULNERABILITY_MODE_UNSPECIFIED" -> null
+        }
+
+      - service_external_ips_config {
+          - enabled = false -> null
+        }
+
+      - workload_identity_config {
+          - workload_pool = "your-gcp-project-id.svc.id.goog" -> null
+        }
+    }
+
+  # google_container_node_pool.decode_pool will be destroyed
+  - resource "google_container_node_pool" "decode_pool" {
+      - cluster                     = "llm-d-pd-lab" -> null
+      - deletion_policy             = "DELETE" -> null
+      - id                          = "projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/decode-pool" -> null
+      - ignore_node_count_changes   = false -> null
+      - initial_node_count          = 1 -> null
+      - instance_group_urls         = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-decode-pool-54aaddd1-grp",
+        ] -> null
+      - location                    = "us-west4-a" -> null
+      - managed_instance_group_urls = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-decode-pool-54aaddd1-grp",
+        ] -> null
+      - max_pods_per_node           = 110 -> null
+      - name                        = "decode-pool" -> null
+      - node_count                  = 1 -> null
+      - node_locations              = [
+          - "us-west4-a",
+        ] -> null
+      - project                     = "your-gcp-project-id" -> null
+      - version                     = "1.36.4-gke.2046003" -> null
+        # (1 unchanged attribute hidden)
+
+      - management {
+          - auto_repair  = true -> null
+          - auto_upgrade = true -> null
+        }
+
+      - network_config {
+          - create_pod_range            = false -> null
+          - enable_private_nodes        = false -> null
+          - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+          - pod_range                   = "pods" -> null
+          - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - node_config {
+          - disk_size_gb                = 100 -> null
+          - disk_type                   = "pd-balanced" -> null
+          - effective_taints            = [] -> null
+          - enable_confidential_storage = false -> null
+          - flex_start                  = false -> null
+          - image_type                  = "COS_CONTAINERD" -> null
+          - labels                      = {
+              - "accelerator-type"    = "cpu-amx-nixl"
+              - "deployment-tier"     = "cpu-amx-nixl-tcp"
+              - "llm-d.ai/cpu-family" = "intel-sapphire-rapids"
+              - "llm-d.ai/node-role"  = "decode"
+              - "llm-d.ai/pd-role"    = "decode"
+              - "managed-by"          = "terraform"
+              - "project"             = "llm-d-pd-disaggregation-lab"
+              - "role"                = "decode"
+            } -> null
+          - local_ssd_count             = 0 -> null
+          - logging_variant             = "DEFAULT" -> null
+          - machine_type                = "c3-standard-22" -> null
+          - metadata                    = {
+              - "disable-legacy-endpoints" = "true"
+            } -> null
+          - oauth_scopes                = [
+              - "https://www.googleapis.com/auth/cloud-platform",
+            ] -> null
+          - preemptible                 = false -> null
+          - resource_labels             = {
+              - "goog-gke-node-pool-provisioning-model" = "on-demand"
+            } -> null
+          - resource_manager_tags       = {} -> null
+          - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+          - spot                        = false -> null
+          - storage_pools               = [] -> null
+          - tags                        = [] -> null
+            # (6 unchanged attributes hidden)
+
+          - boot_disk {
+              - disk_type              = "pd-balanced" -> null
+              - provisioned_iops       = 0 -> null
+              - provisioned_throughput = 0 -> null
+              - size_gb                = 100 -> null
+            }
+
+          - kubelet_config {
+              - allowed_unsafe_sysctls                      = [] -> null
+              - container_log_max_files                     = 0 -> null
+              - cpu_cfs_quota                               = false -> null
+              - eviction_max_pod_grace_period_seconds       = 0 -> null
+              - image_gc_high_threshold_percent             = 0 -> null
+              - image_gc_low_threshold_percent              = 0 -> null
+              - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+              - max_parallel_image_pulls                    = 3 -> null
+              - pod_pids_limit                              = 0 -> null
+              - shutdown_grace_period_critical_pods_seconds = 0 -> null
+              - shutdown_grace_period_seconds               = 0 -> null
+              - single_process_oom_kill                     = false -> null
+                # (5 unchanged attributes hidden)
+            }
+
+          - node_image_config {
+              - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+              - image_project = "gke-node-images" -> null
+            }
+
+          - shielded_instance_config {
+              - enable_integrity_monitoring = true -> null
+              - enable_secure_boot          = true -> null
+            }
+
+          - windows_node_config {
+                # (1 unchanged attribute hidden)
+            }
+
+          - workload_metadata_config {
+              - mode = "GKE_METADATA" -> null
+            }
+        }
+
+      - upgrade_settings {
+          - max_surge       = 1 -> null
+          - max_unavailable = 0 -> null
+          - strategy        = "SURGE" -> null
+        }
+    }
+
+  # google_container_node_pool.prefill_pool will be destroyed
+  - resource "google_container_node_pool" "prefill_pool" {
+      - cluster                     = "llm-d-pd-lab" -> null
+      - deletion_policy             = "DELETE" -> null
+      - id                          = "projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/prefill-pool" -> null
+      - ignore_node_count_changes   = false -> null
+      - initial_node_count          = 1 -> null
+      - instance_group_urls         = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-prefill-pool-e545f7f2-grp",
+        ] -> null
+      - location                    = "us-west4-a" -> null
+      - managed_instance_group_urls = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-prefill-pool-e545f7f2-grp",
+        ] -> null
+      - max_pods_per_node           = 110 -> null
+      - name                        = "prefill-pool" -> null
+      - node_count                  = 1 -> null
+      - node_locations              = [
+          - "us-west4-a",
+        ] -> null
+      - project                     = "your-gcp-project-id" -> null
+      - version                     = "1.36.4-gke.2046003" -> null
+        # (1 unchanged attribute hidden)
+
+      - management {
+          - auto_repair  = true -> null
+          - auto_upgrade = true -> null
+        }
+
+      - network_config {
+          - create_pod_range            = false -> null
+          - enable_private_nodes        = false -> null
+          - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+          - pod_range                   = "pods" -> null
+          - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - node_config {
+          - disk_size_gb                = 100 -> null
+          - disk_type                   = "pd-balanced" -> null
+          - effective_taints            = [] -> null
+          - enable_confidential_storage = false -> null
+          - flex_start                  = false -> null
+          - image_type                  = "COS_CONTAINERD" -> null
+          - labels                      = {
+              - "accelerator-type"    = "cpu-amx-nixl"
+              - "deployment-tier"     = "cpu-amx-nixl-tcp"
+              - "llm-d.ai/cpu-family" = "intel-sapphire-rapids"
+              - "llm-d.ai/node-role"  = "prefill"
+              - "llm-d.ai/pd-role"    = "prefill"
+              - "managed-by"          = "terraform"
+              - "project"             = "llm-d-pd-disaggregation-lab"
+              - "role"                = "prefill"
+            } -> null
+          - local_ssd_count             = 0 -> null
+          - logging_variant             = "DEFAULT" -> null
+          - machine_type                = "c3-standard-22" -> null
+          - metadata                    = {
+              - "disable-legacy-endpoints" = "true"
+            } -> null
+          - oauth_scopes                = [
+              - "https://www.googleapis.com/auth/cloud-platform",
+            ] -> null
+          - preemptible                 = false -> null
+          - resource_labels             = {
+              - "goog-gke-node-pool-provisioning-model" = "on-demand"
+            } -> null
+          - resource_manager_tags       = {} -> null
+          - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+          - spot                        = false -> null
+          - storage_pools               = [] -> null
+          - tags                        = [] -> null
+            # (6 unchanged attributes hidden)
+
+          - boot_disk {
+              - disk_type              = "pd-balanced" -> null
+              - provisioned_iops       = 0 -> null
+              - provisioned_throughput = 0 -> null
+              - size_gb                = 100 -> null
+            }
+
+          - kubelet_config {
+              - allowed_unsafe_sysctls                      = [] -> null
+              - container_log_max_files                     = 0 -> null
+              - cpu_cfs_quota                               = false -> null
+              - eviction_max_pod_grace_period_seconds       = 0 -> null
+              - image_gc_high_threshold_percent             = 0 -> null
+              - image_gc_low_threshold_percent              = 0 -> null
+              - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+              - max_parallel_image_pulls                    = 3 -> null
+              - pod_pids_limit                              = 0 -> null
+              - shutdown_grace_period_critical_pods_seconds = 0 -> null
+              - shutdown_grace_period_seconds               = 0 -> null
+              - single_process_oom_kill                     = false -> null
+                # (5 unchanged attributes hidden)
+            }
+
+          - node_image_config {
+              - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+              - image_project = "gke-node-images" -> null
+            }
+
+          - shielded_instance_config {
+              - enable_integrity_monitoring = true -> null
+              - enable_secure_boot          = true -> null
+            }
+
+          - windows_node_config {
+                # (1 unchanged attribute hidden)
+            }
+
+          - workload_metadata_config {
+              - mode = "GKE_METADATA" -> null
+            }
+        }
+
+      - upgrade_settings {
+          - max_surge       = 1 -> null
+          - max_unavailable = 0 -> null
+          - strategy        = "SURGE" -> null
+        }
+    }
+
+  # google_container_node_pool.system_pool will be destroyed
+  - resource "google_container_node_pool" "system_pool" {
+      - cluster                     = "llm-d-pd-lab" -> null
+      - deletion_policy             = "DELETE" -> null
+      - id                          = "projects/your-gcp-project-id/locations/us-west4-a/clusters/llm-d-pd-lab/nodePools/system-pool" -> null
+      - ignore_node_count_changes   = false -> null
+      - initial_node_count          = 1 -> null
+      - instance_group_urls         = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroupManagers/gke-llm-d-pd-lab-system-pool-a6a0d7e5-grp",
+        ] -> null
+      - location                    = "us-west4-a" -> null
+      - managed_instance_group_urls = [
+          - "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/zones/us-west4-a/instanceGroups/gke-llm-d-pd-lab-system-pool-a6a0d7e5-grp",
+        ] -> null
+      - max_pods_per_node           = 110 -> null
+      - name                        = "system-pool" -> null
+      - node_count                  = 1 -> null
+      - node_locations              = [
+          - "us-west4-a",
+        ] -> null
+      - project                     = "your-gcp-project-id" -> null
+      - version                     = "1.36.4-gke.2046003" -> null
+        # (1 unchanged attribute hidden)
+
+      - management {
+          - auto_repair  = true -> null
+          - auto_upgrade = true -> null
+        }
+
+      - network_config {
+          - create_pod_range            = false -> null
+          - enable_private_nodes        = false -> null
+          - pod_ipv4_cidr_block         = "10.24.0.0/16" -> null
+          - pod_range                   = "pods" -> null
+          - subnetwork                  = "projects/your-gcp-project-id/regions/us-west4/subnetworks/llm-d-pd-lab-nodes" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - node_config {
+          - disk_size_gb                = 50 -> null
+          - disk_type                   = "pd-balanced" -> null
+          - effective_taints            = [] -> null
+          - enable_confidential_storage = false -> null
+          - flex_start                  = false -> null
+          - image_type                  = "COS_CONTAINERD" -> null
+          - labels                      = {
+              - "accelerator-type"   = "cpu-amx-nixl"
+              - "deployment-tier"    = "cpu-amx-nixl-tcp"
+              - "llm-d.ai/node-role" = "system"
+              - "llm-d.ai/pd-role"   = "system"
+              - "managed-by"         = "terraform"
+              - "project"            = "llm-d-pd-disaggregation-lab"
+              - "role"               = "system"
+            } -> null
+          - local_ssd_count             = 0 -> null
+          - logging_variant             = "DEFAULT" -> null
+          - machine_type                = "e2-standard-4" -> null
+          - metadata                    = {
+              - "disable-legacy-endpoints" = "true"
+            } -> null
+          - oauth_scopes                = [
+              - "https://www.googleapis.com/auth/cloud-platform",
+            ] -> null
+          - preemptible                 = false -> null
+          - resource_labels             = {
+              - "goog-gke-node-pool-provisioning-model" = "on-demand"
+            } -> null
+          - resource_manager_tags       = {} -> null
+          - service_account             = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+          - spot                        = false -> null
+          - storage_pools               = [] -> null
+          - tags                        = [] -> null
+            # (6 unchanged attributes hidden)
+
+          - boot_disk {
+              - disk_type              = "pd-balanced" -> null
+              - provisioned_iops       = 0 -> null
+              - provisioned_throughput = 0 -> null
+              - size_gb                = 50 -> null
+            }
+
+          - kubelet_config {
+              - allowed_unsafe_sysctls                      = [] -> null
+              - container_log_max_files                     = 0 -> null
+              - cpu_cfs_quota                               = false -> null
+              - eviction_max_pod_grace_period_seconds       = 0 -> null
+              - image_gc_high_threshold_percent             = 0 -> null
+              - image_gc_low_threshold_percent              = 0 -> null
+              - insecure_kubelet_readonly_port_enabled      = "FALSE" -> null
+              - max_parallel_image_pulls                    = 3 -> null
+              - pod_pids_limit                              = 0 -> null
+              - shutdown_grace_period_critical_pods_seconds = 0 -> null
+              - shutdown_grace_period_seconds               = 0 -> null
+              - single_process_oom_kill                     = false -> null
+                # (5 unchanged attributes hidden)
+            }
+
+          - node_image_config {
+              - image         = "gke-1364-gke2046003-cos-129-19506-448-20-c-pre" -> null
+              - image_project = "gke-node-images" -> null
+            }
+
+          - shielded_instance_config {
+              - enable_integrity_monitoring = true -> null
+              - enable_secure_boot          = true -> null
+            }
+
+          - windows_node_config {
+                # (1 unchanged attribute hidden)
+            }
+
+          - workload_metadata_config {
+              - mode = "GKE_METADATA" -> null
+            }
+        }
+
+      - upgrade_settings {
+          - max_surge       = 1 -> null
+          - max_unavailable = 0 -> null
+          - strategy        = "SURGE" -> null
+        }
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/artifactregistry.reader"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/artifactregistry.reader/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/artifactregistry.reader" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/cloudtrace.agent"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/cloudtrace.agent/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/cloudtrace.agent" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/container.defaultNodeServiceAccount"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/container.defaultNodeServiceAccount/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/container.defaultNodeServiceAccount" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/logging.logWriter"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/logging.logWriter/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/logging.logWriter" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/monitoring.metricWriter"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/monitoring.metricWriter/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/monitoring.metricWriter" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/monitoring.viewer"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/monitoring.viewer/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/monitoring.viewer" -> null
+    }
+
+  # google_project_iam_member.node_sa_roles["roles/stackdriver.resourceMetadata.writer"] will be destroyed
+  - resource "google_project_iam_member" "node_sa_roles" {
+      - etag    = "BwZezjI2kYI=" -> null
+      - id      = "your-gcp-project-id/roles/stackdriver.resourceMetadata.writer/serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project = "your-gcp-project-id" -> null
+      - role    = "roles/stackdriver.resourceMetadata.writer" -> null
+    }
+
+  # google_project_service.required["artifactregistry.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/artifactregistry.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "artifactregistry.googleapis.com" -> null
+    }
+
+  # google_project_service.required["cloudtrace.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/cloudtrace.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "cloudtrace.googleapis.com" -> null
+    }
+
+  # google_project_service.required["compute.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/compute.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "compute.googleapis.com" -> null
+    }
+
+  # google_project_service.required["container.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/container.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "container.googleapis.com" -> null
+    }
+
+  # google_project_service.required["iam.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/iam.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "iam.googleapis.com" -> null
+    }
+
+  # google_project_service.required["logging.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/logging.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "logging.googleapis.com" -> null
+    }
+
+  # google_project_service.required["monitoring.googleapis.com"] will be destroyed
+  - resource "google_project_service" "required" {
+      - deletion_policy    = "DELETE" -> null
+      - disable_on_destroy = false -> null
+      - id                 = "your-gcp-project-id/monitoring.googleapis.com" -> null
+      - project            = "your-gcp-project-id" -> null
+      - service            = "monitoring.googleapis.com" -> null
+    }
+
+  # google_service_account.node_sa will be destroyed
+  - resource "google_service_account" "node_sa" {
+      - account_id      = "llm-d-pd-lab-node-sa" -> null
+      - deletion_policy = "DELETE" -> null
+      - disabled        = false -> null
+      - display_name    = "GKE Node Service Account for llm-d-pd-lab" -> null
+      - email           = "llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - id              = "projects/your-gcp-project-id/serviceAccounts/llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - member          = "serviceAccount:llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - name            = "projects/your-gcp-project-id/serviceAccounts/llm-d-pd-lab-node-sa@your-gcp-project-id.iam.gserviceaccount.com" -> null
+      - project         = "your-gcp-project-id" -> null
+      - unique_id       = "111859718561574591380" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+Plan: 0 to add, 0 to change, 25 to destroy.
+
+Changes to Outputs:
+  - artifact_registry_url        = "us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab" -> null
+  - backend_port_forward_command = "kubectl -n llm-d-pd-lab port-forward svc/pd-observer-api 8080:8080" -> null
+  - cluster_endpoint             = (sensitive value) -> null
+  - cluster_name                 = "llm-d-pd-lab" -> null
+  - decode_node_pool             = "decode-pool" -> null
+  - deployment_profile           = "cpu-amx-nixl-tcp" -> null
+  - get_credentials_command      = "gcloud container clusters get-credentials llm-d-pd-lab --zone us-west4-a --project your-gcp-project-id" -> null
+  - namespace                    = "llm-d-pd-lab" -> null
+  - prefill_node_pool            = "prefill-pool" -> null
+  - project_id                   = "your-gcp-project-id" -> null
+  - region                       = "us-west4" -> null
+  - ui_port_forward_command      = "kubectl -n llm-d-pd-lab port-forward svc/pd-lab-frontend 5173:8080" -> null
+  - zone                         = "us-west4-a" -> null

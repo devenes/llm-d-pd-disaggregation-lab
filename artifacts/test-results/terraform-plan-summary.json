@@ -1,0 +1,164 @@
+{
+  "timestamp": "2026-10-27T11:35:06.739519+00:00",
+  "terraform_version": "1.16.5",
+  "actions_summary": {
+    "create": 0,
+    "update": 0,
+    "delete": 0,
+    "replace": 0,
+    "no-op": 25
+  },
+  "destructive_changes_detected": false,
+  "resources": [
+    {
+      "address": "google_artifact_registry_repository.pd_lab",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_compute_firewall.allow_internal",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_compute_network.vpc",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_compute_router.router",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_compute_router_nat.nat",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_compute_subnetwork.nodes",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_container_cluster.primary",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.decode_pool",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.prefill_pool",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_container_node_pool.system_pool",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/artifactregistry.reader\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/cloudtrace.agent\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/container.defaultNodeServiceAccount\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/logging.logWriter\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/monitoring.metricWriter\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/monitoring.viewer\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_iam_member.node_sa_roles[\"roles/stackdriver.resourceMetadata.writer\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"artifactregistry.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"cloudtrace.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"compute.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"container.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"iam.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"logging.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_project_service.required[\"monitoring.googleapis.com\"]",
+      "actions": [
+        "no-op"
+      ]
+    },
+    {
+      "address": "google_service_account.node_sa",
+      "actions": [
+        "no-op"
+      ]
+    }
+  ]
+}
