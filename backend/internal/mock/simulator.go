@@ -472,11 +472,22 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 			cancelDur := time.Since(startTime)
 			cancelNs := cancelDur.Nanoseconds()
 			cancelAt := time.Now().UTC()
+			var (
+				ttftVal    *float64
+				meanItlVal *float64
+				totalVal   *float64
+			)
 			s.hub.UpdateRequest(reqID, func(rec *events.RequestRecord) {
-				rec.Status = "cancelled"
 				rec.HTTPStatus = 499
 				rec.CompletedAt = &cancelAt
 				events.FinalizeTimings(rec, &headersDur, ttftDur, &cancelDur, itlSamples, promptTokens, emittedTokens, nil)
+				ttftVal = rec.Timings.TTFTMs.Value
+				meanItlVal = rec.Timings.MeanITLMs.Value
+				totalVal = rec.Timings.TotalDurationMs.Value
+			})
+			s.metrics.RecordCompletion("cancelled", ttftVal, meanItlVal, totalVal, nil, promptTokens, emittedTokens)
+			s.hub.UpdateRequest(reqID, func(rec *events.RequestRecord) {
+				rec.Status = "cancelled"
 			})
 			cancelMs := math.Round(float64(cancelNs)/1e4) / 100
 			s.hub.EmitWithMeta(reqID, events.EventRequestCancelled, "simulator", "observer-api",
@@ -491,9 +502,6 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 					TimestampOverride: cancelAt.Format(time.RFC3339Nano),
 					ElapsedOverrideMs: &cancelMs,
 				})
-			if rec, ok := s.hub.GetRequest(reqID); ok {
-				s.metrics.RecordCompletion("cancelled", rec.Timings.TTFTMs.Value, rec.Timings.MeanITLMs.Value, rec.Timings.TotalDurationMs.Value, nil, promptTokens, emittedTokens)
-			}
 			return
 		case <-time.After(delay):
 		}

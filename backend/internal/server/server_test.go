@@ -263,7 +263,7 @@ func TestServerSimulatedNonStreamingSpansAndStreamingCancellation(t *testing.T) 
 	}
 
 	// 2. Mid-stream client cancellation must record cancelled status and decrement in-flight gauge.
-	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Millisecond)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	cancelReq, _ := http.NewRequestWithContext(ctx, http.MethodPost, ts.URL+"/api/infer/stream",
 		strings.NewReader(`{"prompt":"Cancel stream mid-flight","max_tokens":18,"stream":true}`))
@@ -271,26 +271,35 @@ func TestServerSimulatedNonStreamingSpansAndStreamingCancellation(t *testing.T) 
 	cancelReq.Header.Set("X-Request-Id", "req_sim_cancel_test")
 
 	cancelResp, err := http.DefaultClient.Do(cancelReq)
-	if err == nil {
-		_, _ = io.ReadAll(cancelResp.Body)
-		cancelResp.Body.Close()
+	if err != nil {
+		t.Fatalf("POST /api/infer/stream for cancel test failed: %v", err)
 	}
+	// Read the first SSE line to ensure streaming is actively in-flight, then cancel immediately.
+	buf := make([]byte, 64)
+	_, _ = cancelResp.Body.Read(buf)
+	cancel()
+	cancelResp.Body.Close()
 
-	// Wait briefly for server handler goroutine to record cancellation.
+	// Wait for the server handler goroutine to record cancellation and update Prometheus metrics.
 	deadline := time.Now().Add(2 * time.Second)
-	var cancelRec *events.RequestRecord
+	var (
+		cancelRec *events.RequestRecord
+		promText  string
+	)
 	for time.Now().Before(deadline) {
-		if r, exists := srv.hub.GetRequest("req_sim_cancel_test"); exists && r.Status == "cancelled" {
+		r, exists := srv.hub.GetRequest("req_sim_cancel_test")
+		promText = srv.metrics.RenderPrometheus()
+		if exists && r.Status == "cancelled" &&
+			strings.Contains(promText, "observer_requests_in_flight 0") &&
+			strings.Contains(promText, `observer_requests_total{status="cancelled"} 1`) {
 			cancelRec = r
 			break
 		}
 		time.Sleep(15 * time.Millisecond)
 	}
 	if cancelRec == nil || cancelRec.Status != "cancelled" {
-		t.Fatalf("expected simulated streaming cancellation to mark status=cancelled, got %+v", cancelRec)
+		t.Fatalf("expected simulated streaming cancellation to mark status=cancelled, got rec=%+v\nmetrics:\n%s", cancelRec, promText)
 	}
-
-	promText := srv.metrics.RenderPrometheus()
 	if !strings.Contains(promText, "observer_requests_in_flight 0") || !strings.Contains(promText, `observer_requests_total{status="cancelled"} 1`) {
 		t.Fatalf("expected in-flight gauge=0 and cancelled counter=1 after cancellation, got:\n%s", promText)
 	}
