@@ -9,9 +9,10 @@ This document walks through provisioning the Google Cloud infrastructure with Te
 
 ## 1. Preflight Verification
 
-Run the automated GCP preflight check to verify authentication, enabled APIs, machine type availability in `us-west4-a`, quota status, and cost estimation:
+Set your target Google Cloud project ID and run the automated GCP preflight check to verify authentication, enabled APIs, machine type availability in `us-west4-a`, quota status, and cost estimation:
 
 ```bash
+export PROJECT_ID="<your-gcp-project-id>"
 make preflight
 # Output recorded at: artifacts/test-results/preflight-report.json
 ```
@@ -33,9 +34,9 @@ make tf-apply
 # Output recorded at: artifacts/test-results/terraform-apply-result.json
 ```
 
-Provisioned resources in `your-gcp-project-id` (`us-west4` / `us-west4-a`):
-- **VPC & Subnet**: `llm-d-pd-lab-vpc`, `llm-d-pd-lab-nodes` (`10.28.0.0/20`, secondary ranges for Pods and Services), Cloud Router & Cloud NAT, internal VPC firewall allowing TCP/UDP `5556-5650` (NIXL UCX & ZMQ KV events) and `8000-9100`.
-- **Artifact Registry**: `us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab`
+Provisioned resources in `$PROJECT_ID` (`us-west4` / `us-west4-a`):
+- **VPC & Subnet**: `llm-d-pd-lab-vpc`, `llm-d-pd-lab-nodes` (nodes `10.14.0.0/24`, secondary ranges for Pods `10.24.0.0/16` and Services `10.34.0.0/20`), Cloud Router & Cloud NAT, internal VPC firewall allowing TCP `80`, `443`, `1024-65535` (EPP, vLLM, NIXL side-channel `:5600`, and UCX ephemeral sockets) plus ICMP across node/pod/service CIDRs.
+- **Artifact Registry**: `us-west4-docker.pkg.dev/$PROJECT_ID/llm-d-pd-lab`
 - **GKE Standard Cluster**: `llm-d-pd-lab` with Workload Identity and Managed Prometheus enabled.
 - **Dedicated Node Pools**:
   - `system-pool`: `1x e2-standard-4` (`llm-d.ai/pd-role=system`)
@@ -52,9 +53,9 @@ make publish-images
 ```
 
 Publishes:
-- `us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1`
-- `us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-observer-api:v0.1.0`
-- `us-west4-docker.pkg.dev/your-gcp-project-id/llm-d-pd-lab/pd-lab-frontend:v0.1.0`
+- `us-west4-docker.pkg.dev/$PROJECT_ID/llm-d-pd-lab/vllm-cpu-nixl:v0.31.0-nixl1.5.1`
+- `us-west4-docker.pkg.dev/$PROJECT_ID/llm-d-pd-lab/pd-observer-api:v0.1.0`
+- `us-west4-docker.pkg.dev/$PROJECT_ID/llm-d-pd-lab/pd-lab-frontend:v0.1.0`
 
 ---
 

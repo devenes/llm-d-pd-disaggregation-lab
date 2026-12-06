@@ -21,7 +21,7 @@ Welcome to the hands-on curriculum for `llm-d-pd-disaggregation-lab`. Follow the
 2. Observe the live Prometheus metrics scraped from the workers:
    - `vllm:nixl_xfer_time_seconds_count`: Number of completed KV-cache transfers.
    - `vllm:nixl_bytes_transferred_sum`: Cumulative KV-cache bytes moved from Prefill to Decode.
-   - `vllm:nixl_num_failed_transfers`: Must be `0`.
+   - `vllm:nixl_num_failed_transfers_total`: Must be `0`.
 3. Read the **Telemetry Provenance Contract** box and notice why the Prometheus metrics carry an `aggregate` badge while isolated per-request RDMA/UCX sub-spans carry an `unavailable` badge.
 
 ---

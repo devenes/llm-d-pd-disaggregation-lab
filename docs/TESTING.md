@@ -10,7 +10,7 @@
 ```bash
 make test-backend
 # Equivalent to:
-cd backend && gofmt -w . && go vet ./... && go test -count=1 -v -race ./...
+cd backend && test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 -v -race ./...
 ```
 Covers:
 - `internal/config`: Environment parsing, allowlists, validation guards.

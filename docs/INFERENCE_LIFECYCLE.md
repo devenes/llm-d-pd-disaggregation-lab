@@ -61,10 +61,10 @@ Every request tracked by `pd-observer-api` normalizes all OpenTelemetry spans an
 | `decode.started` | `decode_started` | `decode-worker` | `observed` | Milestone (`duration_ms: null`) at the exact start offset of the `llm-d-disagg-sidecar` `decode` OTel span. |
 | `model.request.started` | `response_headers_received` | `decode-sidecar` | `measured` | Milestone (`duration_ms: null`) when HTTP 200 streaming headers arrive at `pd-observer-api`. |
 | `model.first_token` | `first_token_emitted` | `decode-worker` | `measured` | Emitted at `TTFT` (`elapsed_ms = ttft_ms`), with `span_start_ms = decode_start_ms` and `duration_ms = ttft_ms - decode_start_ms` (pre-first-token decode duration). |
-| `model.token` | `token_streamed` | `decode-worker` | `measured` | Subsequent streamed token chunk received (`duration_ms = ITL_i`). Grouped into a collapsible per-token inspector in the UI. |
+| `model.token` | `decode_token` | `decode-worker` | `measured` | Subsequent streamed token chunk received (`duration_ms = ITL_i`). Grouped into a collapsible per-token inspector in the UI. |
 | `model.stream.completed` | `decode_completed` | `decode-worker` | `observed` / `measured` | Emitted at stream end (`[DONE]`), with `span_start_ms = ttft_ms` and `duration_ms = stream_end_ms - ttft_ms` (post-TTFT token streaming window). |
 | `request.completed` | `request_completed` | `observer-api` | `measured` | **Milestone** (`duration_ms: null`) at `total_duration_ms`. Total E2E duration is kept in the request summary rather than duplicated as completion duration. |
-| `trace.enriched` | `trace_collected` | `otel-collector` | `observed` | Post-completion milestone (`duration_ms: null`) when Jaeger OpenTelemetry spans (`pd-observer-api`, `llm-d-router/epp`, `llm-d-disagg-sidecar`) are correlated. |
+| `trace.enriched` | `trace_enriched` | `otel-collector` | `observed` | Post-completion milestone (`duration_ms: null`) when Jaeger OpenTelemetry spans (`pd-observer-api`, `llm-d-router/epp`, `llm-d-disagg-sidecar`) are correlated. |
 
 ---
 
@@ -79,7 +79,7 @@ Every request tracked by `pd-observer-api` normalizes all OpenTelemetry spans an
 - **Time Per Output Token (`TPOT`)** (`derived`):
   $$\text{TPOT} = \frac{t_{\text{completed}} - t_{\text{first\_token}}}{N_{\text{completion\_tokens}} - 1}$$
 - **Decode Throughput (`decode_tokens_per_sec`)** (`derived`):
-  $$\text{TPS}_{\text{decode}} = \frac{N_{\text{completion\_tokens}}}{t_{\text{decode\_duration\_s}}}$$
+  $$\text{TPS}_{\text{decode}} = \frac{N_{\text{completion\_tokens}} - 1}{t_{\text{completed}} - t_{\text{first\_token}}}$$
 
 ---
 
