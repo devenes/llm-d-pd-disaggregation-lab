@@ -197,6 +197,8 @@ export const ScreenTimeline: React.FC<ScreenTimelineProps> = ({
         }
         if (traceRes.status === 'fulfilled' && traceRes.value) {
           setTraceData(normalizeTrace(traceRes.value));
+        } else {
+          setTraceData(null);
         }
       })
       .finally(() => {
@@ -382,16 +384,16 @@ export const ScreenTimeline: React.FC<ScreenTimelineProps> = ({
           >
             <thead>
               <tr className="border-b border-slate-800 text-left text-slate-400">
-                <th className="py-2 pr-3">Request ID</th>
-                <th className="py-2 px-2">Status</th>
-                <th className="py-2 px-2">Prefill</th>
-                <th className="py-2 px-2">True TTFT</th>
-                <th className="py-2 px-2">Decode Stream</th>
-                <th className="py-2 px-2">Mean ITL</th>
-                <th className="py-2 px-2">E2E</th>
-                <th className="py-2 px-2">Tokens</th>
-                <th className="py-2 px-2">Prefill Node → Decode Node</th>
-                <th className="py-2 pl-2">Node Sep</th>
+                <th scope="col" className="py-2 pr-3">Request ID</th>
+                <th scope="col" className="py-2 px-2">Status</th>
+                <th scope="col" className="py-2 px-2">Prefill</th>
+                <th scope="col" className="py-2 px-2">True TTFT</th>
+                <th scope="col" className="py-2 px-2">Decode Stream</th>
+                <th scope="col" className="py-2 px-2">Mean ITL</th>
+                <th scope="col" className="py-2 px-2">E2E</th>
+                <th scope="col" className="py-2 px-2">Tokens</th>
+                <th scope="col" className="py-2 px-2">Prefill Node → Decode Node</th>
+                <th scope="col" className="py-2 pl-2">Node Sep</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -883,7 +885,7 @@ export const ScreenTimeline: React.FC<ScreenTimelineProps> = ({
                     External Prefix Hits
                   </div>
                   <div className="text-sm font-semibold text-amber-300 mt-0.5">
-                    +{selectedRequest.nixl_prefix_hits_Delta ?? 0} blocks
+                    +{selectedRequest.nixl_prefix_hits_Delta ?? 0} tokens
                   </div>
                   <div className="text-[10px] text-slate-500">
                     vllm:external_prefix_cache_hits_total
@@ -1486,11 +1488,11 @@ export const ScreenTimeline: React.FC<ScreenTimelineProps> = ({
                   >
                     <thead>
                       <tr className="border-b border-slate-800 text-left text-slate-400">
-                        <th className="py-1.5 pr-2">Service / Pod</th>
-                        <th className="py-1.5 px-2">Operation & Hierarchy</th>
-                        <th className="py-1.5 px-2">Start / Timeline</th>
-                        <th className="py-1.5 px-2">Duration</th>
-                        <th className="py-1.5 pl-2">Provenance</th>
+                        <th scope="col" className="py-1.5 pr-2">Service / Pod</th>
+                        <th scope="col" className="py-1.5 px-2">Operation & Hierarchy</th>
+                        <th scope="col" className="py-1.5 px-2">Start / Timeline</th>
+                        <th scope="col" className="py-1.5 px-2">Duration</th>
+                        <th scope="col" className="py-1.5 pl-2">Provenance</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">

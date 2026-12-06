@@ -22,6 +22,7 @@ import { ScreenExperiments } from './components/ScreenExperiments';
 import { ScreenLearningLab } from './components/ScreenLearningLab';
 import { ObservationBadge } from './components/ObservationBadge';
 import {
+  normalizeConfig,
   normalizeTopology,
   normalizeMetrics,
   normalizeRequests,
@@ -29,6 +30,21 @@ import {
 } from './utils/normalize';
 
 export type ScreenTab = 'topology' | 'timeline' | 'experiments' | 'learning';
+
+async function extractErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = await response.json();
+    if (typeof body?.error?.message === 'string' && body.error.message) {
+      return body.error.message;
+    }
+    if (typeof body?.message === 'string' && body.message) {
+      return body.message;
+    }
+  } catch {
+    // Fallback to HTTP status text when body is not JSON
+  }
+  return `Request failed with HTTP ${response.status}${response.statusText ? ` (${response.statusText})` : ''}`;
+}
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ScreenTab>('topology');
@@ -44,7 +60,9 @@ export const App: React.FC = () => {
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
   const [streamingText, setStreamingText] = useState<string>('');
   const [activeStage, setActiveStage] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
   const [isRunningBenchmark, setIsRunningBenchmark] = useState<boolean>(false);
+  const [benchmarkError, setBenchmarkError] = useState<string | null>(null);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -56,7 +74,7 @@ export const App: React.FC = () => {
         fetch('/api/benchmarks'),
       ]);
 
-      if (cfgRes.ok) setConfig(await cfgRes.json());
+      if (cfgRes.ok) setConfig(normalizeConfig(await cfgRes.json()));
       if (topoRes.ok) setTopology(normalizeTopology(await topoRes.json()));
       if (metRes.ok) setMetrics(normalizeMetrics(await metRes.json()));
       if (reqRes.ok) {
@@ -85,7 +103,41 @@ export const App: React.FC = () => {
   ) => {
     setIsStreaming(true);
     setStreamingText('');
+    setRequestError(null);
     setActiveStage('request_received');
+    let failed = false;
+
+    const processSseLine = (rawLine: string) => {
+      const line = rawLine.trim();
+      if (!line.startsWith('data:')) return;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') return;
+
+      try {
+        const parsed = JSON.parse(payload);
+        if (parsed.error?.message) {
+          failed = true;
+          setRequestError(String(parsed.error.message));
+          setActiveStage('request_failed');
+          return;
+        }
+        if (parsed.type && parsed.request_id) {
+          setActiveStage(parsed.type);
+        } else if (
+          Array.isArray(parsed.choices) &&
+          parsed.choices.length > 0
+        ) {
+          const choice = parsed.choices[0];
+          const tok = choice.text ?? choice.delta?.content ?? '';
+          if (tok) {
+            setStreamingText((prev) => prev + tok);
+            setActiveStage('decode_token');
+          }
+        }
+      } catch {
+        // ignore non-json SSE line
+      }
+    };
 
     try {
       const response = await fetch('/api/infer', {
@@ -104,6 +156,12 @@ export const App: React.FC = () => {
         setSelectedRequestId(reqIdHeader);
       }
 
+      if (!response.ok) {
+        failed = true;
+        setRequestError(await extractErrorMessage(response));
+        return;
+      }
+
       if (response.body) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -116,44 +174,32 @@ export const App: React.FC = () => {
 
           const lines = buffer.split('\n');
           buffer = lines.pop() ?? '';
-
           for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith('data:')) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === '[DONE]') continue;
-
-            try {
-              const parsed = JSON.parse(payload);
-              if (parsed.type && parsed.request_id) {
-                setActiveStage(parsed.type);
-              } else if (
-                Array.isArray(parsed.choices) &&
-                parsed.choices.length > 0
-              ) {
-                const choice = parsed.choices[0];
-                const tok =
-                  choice.text ?? choice.delta?.content ?? '';
-                if (tok) {
-                  setStreamingText((prev) => prev + tok);
-                  setActiveStage('decode_token');
-                }
-              }
-            } catch {
-              // ignore non-json SSE line
-            }
+            processSseLine(rawLine);
+          }
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          for (const rawLine of buffer.split('\n')) {
+            processSseLine(rawLine);
           }
         }
       }
+    } catch (err) {
+      failed = true;
+      setRequestError(
+        err instanceof Error ? err.message : 'Network error sending inference request'
+      );
     } finally {
       setIsStreaming(false);
-      setActiveStage('request_completed');
+      setActiveStage(failed ? 'request_failed' : 'request_completed');
       await fetchAll();
     }
   };
 
   const handleRunBenchmark = async (cfg: BenchmarkRunConfig) => {
     setIsRunningBenchmark(true);
+    setBenchmarkError(null);
     try {
       const res = await fetch('/api/benchmarks/run', {
         method: 'POST',
@@ -164,9 +210,15 @@ export const App: React.FC = () => {
           measured_requests: cfg.repetitions,
         }),
       });
-      if (res.ok) {
-        await fetchAll();
+      if (!res.ok) {
+        setBenchmarkError(await extractErrorMessage(res));
+        return;
       }
+      await fetchAll();
+    } catch (err) {
+      setBenchmarkError(
+        err instanceof Error ? err.message : 'Network error running benchmark'
+      );
     } finally {
       setIsRunningBenchmark(false);
     }
@@ -189,7 +241,7 @@ export const App: React.FC = () => {
         }`}
       >
         <div className="flex items-center gap-2">
-          <Radio className="h-3.5 w-3.5 animate-pulse" />
+          <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
           <span data-testid="execution-mode-badge" className="font-bold uppercase">
             {isSimulated
               ? 'SIMULATED EDUCATIONAL MODE (Isolated Local Simulator)'
@@ -198,12 +250,17 @@ export const App: React.FC = () => {
         </div>
         <div className="flex items-center gap-3">
           <span>
-            Namespace: <strong>{topology?.namespace ?? 'llm-d-pd-lab'}</strong>
+            Namespace:{' '}
+            <strong>
+              {topology?.namespace ?? config?.namespace ?? 'llm-d-pd-lab'}
+            </strong>
           </span>
           <span>
             Model:{' '}
             <strong>
-              {topology?.model_id ?? 'Qwen/Qwen2.5-0.5B-Instruct'}
+              {topology?.model_id ??
+                config?.model_id ??
+                'Qwen/Qwen2.5-0.5B-Instruct'}
             </strong>
           </span>
           <ObservationBadge
@@ -217,7 +274,7 @@ export const App: React.FC = () => {
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-sky-500/15 border border-sky-500/40 p-2.5">
-              <Cpu className="h-6 w-6 text-sky-400" />
+              <Cpu className="h-6 w-6 text-sky-400" aria-hidden="true" />
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-100">
@@ -231,7 +288,10 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+            <nav
+              aria-label="Primary"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1"
+            >
               <button
                 type="button"
                 data-testid="tab-topology"
@@ -242,7 +302,7 @@ export const App: React.FC = () => {
                     : 'text-slate-300 hover:text-slate-100'
                 }`}
               >
-                <Network className="h-3.5 w-3.5" />
+                <Network className="h-3.5 w-3.5" aria-hidden="true" />
                 P/D Topology
               </button>
 
@@ -256,7 +316,7 @@ export const App: React.FC = () => {
                     : 'text-slate-300 hover:text-slate-100'
                 }`}
               >
-                <Clock className="h-3.5 w-3.5" />
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 Request Timeline ({requests.length})
               </button>
 
@@ -270,7 +330,7 @@ export const App: React.FC = () => {
                     : 'text-slate-300 hover:text-slate-100'
                 }`}
               >
-                <FlaskConical className="h-3.5 w-3.5" />
+                <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
                 Experiments ({benchmarks.length})
               </button>
 
@@ -284,7 +344,7 @@ export const App: React.FC = () => {
                     : 'text-slate-300 hover:text-slate-100'
                 }`}
               >
-                <BookOpen className="h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 Learning Lab
               </button>
             </nav>
@@ -294,9 +354,10 @@ export const App: React.FC = () => {
               data-testid="refresh-state-btn"
               onClick={() => void fetchAll()}
               title="Refresh cluster state and metrics"
+              aria-label="Refresh cluster state and metrics"
               className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-xs text-slate-200 hover:bg-slate-700 transition"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -312,6 +373,7 @@ export const App: React.FC = () => {
             activeStage={activeStage}
             streamingText={streamingText}
             isStreaming={isStreaming}
+            requestError={requestError}
             onSendRequest={handleSendRequest}
           />
         )}
@@ -328,6 +390,7 @@ export const App: React.FC = () => {
           <ScreenExperiments
             benchmarks={benchmarks}
             isRunningBenchmark={isRunningBenchmark}
+            benchmarkError={benchmarkError}
             onRunBenchmark={handleRunBenchmark}
           />
         )}
