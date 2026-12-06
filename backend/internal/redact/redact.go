@@ -59,7 +59,7 @@ func PromptSummary(prompt string, redactEnabled bool) map[string]any {
 	return res
 }
 
-// SanitizeAttributes filters a map of event or span attributes, removing or redacting sensitive keys and values.
+// SanitizeAttributes filters a map of event or span attributes, recursively removing or redacting sensitive keys and values.
 func SanitizeAttributes(attrs map[string]any, redactPrompts bool) map[string]any {
 	if len(attrs) == 0 {
 		return map[string]any{}
@@ -71,14 +71,32 @@ func SanitizeAttributes(attrs map[string]any, redactPrompts bool) map[string]any
 			clean[k] = "[REDACTED]"
 			continue
 		}
-		switch typed := v.(type) {
-		case string:
-			clean[k] = ScrubString(typed)
-		default:
-			clean[k] = v
-		}
+		clean[k] = sanitizeValue(v, redactPrompts)
 	}
 	return clean
+}
+
+func sanitizeValue(v any, redactPrompts bool) any {
+	switch typed := v.(type) {
+	case string:
+		return ScrubString(typed)
+	case map[string]any:
+		return SanitizeAttributes(typed, redactPrompts)
+	case []string:
+		out := make([]string, len(typed))
+		for i, s := range typed {
+			out[i] = ScrubString(s)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = sanitizeValue(item, redactPrompts)
+		}
+		return out
+	default:
+		return v
+	}
 }
 
 func isSensitiveKey(lowerKey string, redactPrompts bool) bool {

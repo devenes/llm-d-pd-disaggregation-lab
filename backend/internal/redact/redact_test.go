@@ -29,3 +29,37 @@ func TestScrubStringAndSanitizeAttributes(t *testing.T) {
 		t.Fatalf("expected authorization to be redacted")
 	}
 }
+
+func TestSanitizeAttributesRecursive(t *testing.T) {
+	attrs := map[string]any{
+		"nested": map[string]any{
+			"prompt": "sensitive user text",
+			"header": "Bearer supersecrettoken12345",
+		},
+		"list": []any{
+			"sk-1234567890abcdef",
+			map[string]any{"secret_key": "top-secret"},
+		},
+		"tags": []string{"ok", "hf_abcdefghijkl1234"},
+	}
+	clean := SanitizeAttributes(attrs, true)
+	nested := clean["nested"].(map[string]any)
+	if nested["prompt"] != "[REDACTED]" {
+		t.Fatalf("expected nested prompt to be redacted, got %v", nested["prompt"])
+	}
+	if strings.Contains(nested["header"].(string), "supersecrettoken") {
+		t.Fatalf("expected nested bearer token to be scrubbed, got %v", nested["header"])
+	}
+	list := clean["list"].([]any)
+	if strings.Contains(list[0].(string), "1234567890") {
+		t.Fatalf("expected slice sk- token to be scrubbed, got %v", list[0])
+	}
+	nestedInList := list[1].(map[string]any)
+	if nestedInList["secret_key"] != "[REDACTED]" {
+		t.Fatalf("expected map inside slice secret_key to be redacted, got %v", nestedInList["secret_key"])
+	}
+	tags := clean["tags"].([]string)
+	if strings.Contains(tags[1], "abcdefghijkl") {
+		t.Fatalf("expected []string hf_ token to be scrubbed, got %v", tags[1])
+	}
+}

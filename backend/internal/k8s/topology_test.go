@@ -35,3 +35,22 @@ func TestInspectorSimulatedAndUnavailableModes(t *testing.T) {
 		t.Fatalf("expected unavailable topology when outside cluster in live mode, got %s", liveTop.ObservationKind)
 	}
 }
+
+func TestInClusterTLSConfigAndPodPreference(t *testing.T) {
+	tlsCfg := buildInClusterTLSConfig("/nonexistent/ca.crt")
+	if tlsCfg.InsecureSkipVerify {
+		t.Fatalf("expected InsecureSkipVerify to be false")
+	}
+	if tlsCfg.MinVersion < 0x0303 { // tls.VersionTLS12
+		t.Fatalf("expected TLS 1.2 minimum version, got %x", tlsCfg.MinVersion)
+	}
+
+	readyPod := WorkerPodInfo{Name: "prefill-new", Phase: "Running", Ready: true}
+	terminatingPod := WorkerPodInfo{Name: "prefill-old", Phase: "Terminating", Ready: false}
+	if preferWorkerPod(readyPod, terminatingPod) {
+		t.Fatalf("expected Ready pod not to be overwritten by Terminating pod")
+	}
+	if !preferWorkerPod(terminatingPod, readyPod) {
+		t.Fatalf("expected Ready pod to replace Terminating pod")
+	}
+}

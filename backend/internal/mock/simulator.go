@@ -118,8 +118,8 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 		rec.DecodeNodeName = decodeNode
 	})
 
-	prefillStartMs := 7.0
-	prefillEndMs := 25.5
+	prefillStartMs := 4.0
+	prefillEndMs := 14.0
 	s.hub.EmitWithMeta(reqID, events.EventPrefillStarted, "simulator", "prefill-worker",
 		fmt.Sprintf("[SIMULATED] Decode sidecar dispatched remote prefill request to %s (%s)", prefillPod, prefillNode),
 		events.ObservationSimulated, nil, map[string]any{
@@ -131,24 +131,24 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 			PodName:           prefillPod,
 			NodeName:          prefillNode,
 			SpanID:            "sim_span_prefill",
-			TimestampOverride: startTime.Add(7 * time.Millisecond).Format(time.RFC3339Nano),
+			TimestampOverride: startTime.Add(4 * time.Millisecond).Format(time.RFC3339Nano),
 			ElapsedOverrideMs: &prefillStartMs,
 		})
 
-	prefillDurNs := int64(18_500_000)
+	prefillDurNs := int64(10_000_000)
 	s.hub.EmitWithMeta(reqID, events.EventPrefillCompleted, "simulator", "prefill-worker",
 		fmt.Sprintf("[SIMULATED] Remote prefill completed on %s (%s) with max_tokens=1 and do_remote_decode=true", prefillPod, prefillNode),
 		events.ObservationSimulated, &prefillDurNs, map[string]any{
 			"prefill_pod_name":    prefillPod,
 			"prefill_node_name":   prefillNode,
-			"prefill_duration_ms": 18.5,
+			"prefill_duration_ms": 10.0,
 			"simulated":           true,
 		}, events.EmitMeta{
 			Role:                "prefill",
 			PodName:             prefillPod,
 			NodeName:            prefillNode,
 			SpanID:              "sim_span_prefill",
-			TimestampOverride:   startTime.Add(25500 * time.Microsecond).Format(time.RFC3339Nano),
+			TimestampOverride:   startTime.Add(14 * time.Millisecond).Format(time.RFC3339Nano),
 			ElapsedOverrideMs:   &prefillEndMs,
 			SpanStartOverrideMs: &prefillStartMs,
 		})
@@ -164,7 +164,7 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 			"simulated":                 true,
 		}, events.EmitMeta{Role: "transfer", OmitElapsedOffset: true})
 
-	decodeStartMs := 26.0
+	decodeStartMs := 15.0
 	s.hub.EmitWithMeta(reqID, events.EventDecodeStarted, "simulator", "decode-worker",
 		fmt.Sprintf("[SIMULATED] Decode sidecar initiated decode execution on %s after prefill completion", decodePod),
 		events.ObservationSimulated, nil, map[string]any{
@@ -177,7 +177,7 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 			PodName:           decodePod,
 			NodeName:          decodeNode,
 			SpanID:            "sim_span_decode",
-			TimestampOverride: startTime.Add(26 * time.Millisecond).Format(time.RFC3339Nano),
+			TimestampOverride: startTime.Add(15 * time.Millisecond).Format(time.RFC3339Nano),
 			ElapsedOverrideMs: &decodeStartMs,
 		})
 
@@ -191,19 +191,205 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 		tokens = tokens[:inferReq.MaxTokens]
 	}
 
-	headersDur := 27 * time.Millisecond
+	headersDur := 16 * time.Millisecond
+	headersElapsedMs := 16.0
 	s.hub.EmitWithMeta(reqID, events.EventModelRequestStarted, "simulator", "decode-sidecar",
 		"[SIMULATED] Upstream HTTP 200 response headers received from Decode routing sidecar",
-		events.ObservationSimulated, nil, map[string]any{"simulated": true, "headers_latency_ms": 27.0},
-		events.EmitMeta{Role: "decode", PodName: decodePod, NodeName: decodeNode})
+		events.ObservationSimulated, nil, map[string]any{"simulated": true, "headers_latency_ms": headersElapsedMs},
+		events.EmitMeta{
+			Role:              "decode",
+			PodName:           decodePod,
+			NodeName:          decodeNode,
+			TimestampOverride: startTime.Add(headersDur).Format(time.RFC3339Nano),
+			ElapsedOverrideMs: &headersElapsedMs,
+		})
+
+	buildSimSpans := func(completedAt time.Time, totalNs int64, decodeDurMs float64) []events.SpanNode {
+		decodeDurNs := int64(math.Round(decodeDurMs * 1e6))
+		decodeStartTime := startTime.Add(15 * time.Millisecond)
+		return []events.SpanNode{
+			{
+				SpanID:          "sim_span_root",
+				TraceID:         traceID,
+				OperationName:   "observer.infer",
+				ServiceName:     "pd-observer-api",
+				Component:       "observer-api",
+				Role:            "client",
+				StartTime:       startTime.Format(time.RFC3339Nano),
+				EndTime:         completedAt.Format(time.RFC3339Nano),
+				DurationNs:      totalNs,
+				DurationMs:      math.Round((float64(totalNs)/1e6)*100) / 100,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes:      map[string]any{"simulated": true, "llm_d.request_id": reqID},
+			},
+			{
+				SpanID:          "sim_span_epp",
+				ParentSpanID:    "sim_span_root",
+				TraceID:         traceID,
+				OperationName:   "request_orchestration",
+				ServiceName:     "llm-d-router/epp",
+				Component:       "epp",
+				Role:            "router",
+				PodName:         "llm-d-router-epp-sim",
+				NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
+				StartTime:       startTime.Add(1 * time.Millisecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(3500 * time.Microsecond).Format(time.RFC3339Nano),
+				DurationNs:      2_500_000,
+				DurationMs:      2.5,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.epp.pd.disaggregation_used": true,
+					"llm_d.epp.pd.prefill_pod_address": "10.24.0.11",
+					"llm_d.epp.pd.prefill_pod_port":    "8000",
+					"simulated":                        true,
+				},
+			},
+			{
+				SpanID:          "sim_span_epp_prefill_prof",
+				ParentSpanID:    "sim_span_epp",
+				TraceID:         traceID,
+				OperationName:   "run_scheduler_profile",
+				ServiceName:     "llm-d-router/epp",
+				Component:       "epp",
+				Role:            "router",
+				PodName:         "llm-d-router-epp-sim",
+				NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
+				StartTime:       startTime.Add(1200 * time.Microsecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(2200 * time.Microsecond).Format(time.RFC3339Nano),
+				DurationNs:      1_000_000,
+				DurationMs:      1.0,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.epp.scheduling.profile.name": "prefill",
+					"simulated":                         true,
+				},
+			},
+			{
+				SpanID:          "sim_span_epp_prefill_pick",
+				ParentSpanID:    "sim_span_epp_prefill_prof",
+				TraceID:         traceID,
+				OperationName:   "pick_endpoints",
+				ServiceName:     "llm-d-router/epp",
+				Component:       "epp",
+				Role:            "router",
+				PodName:         "llm-d-router-epp-sim",
+				NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
+				StartTime:       startTime.Add(1800 * time.Microsecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(2100 * time.Microsecond).Format(time.RFC3339Nano),
+				DurationNs:      300_000,
+				DurationMs:      0.3,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.epp.picker.top_endpoints": "[\"llm-d-pd-lab/qwen25-pd-disagg-prefill-sim-0\"]",
+					"simulated":                      true,
+				},
+			},
+			{
+				SpanID:          "sim_span_epp_decode_prof",
+				ParentSpanID:    "sim_span_epp",
+				TraceID:         traceID,
+				OperationName:   "run_scheduler_profile",
+				ServiceName:     "llm-d-router/epp",
+				Component:       "epp",
+				Role:            "router",
+				PodName:         "llm-d-router-epp-sim",
+				NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
+				StartTime:       startTime.Add(2300 * time.Microsecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(3400 * time.Microsecond).Format(time.RFC3339Nano),
+				DurationNs:      1_100_000,
+				DurationMs:      1.1,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.epp.scheduling.profile.name": "decode",
+					"simulated":                         true,
+				},
+			},
+			{
+				SpanID:          "sim_span_epp_decode_pick",
+				ParentSpanID:    "sim_span_epp_decode_prof",
+				TraceID:         traceID,
+				OperationName:   "pick_endpoints",
+				ServiceName:     "llm-d-router/epp",
+				Component:       "epp",
+				Role:            "router",
+				PodName:         "llm-d-router-epp-sim",
+				NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
+				StartTime:       startTime.Add(2900 * time.Microsecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(3300 * time.Microsecond).Format(time.RFC3339Nano),
+				DurationNs:      400_000,
+				DurationMs:      0.4,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.epp.picker.top_endpoints": "[\"llm-d-pd-lab/qwen25-pd-disagg-decode-sim-0\"]",
+					"simulated":                      true,
+				},
+			},
+			{
+				SpanID:          "sim_span_prefill",
+				ParentSpanID:    "sim_span_epp",
+				TraceID:         traceID,
+				OperationName:   "prefill",
+				ServiceName:     "llm-d-disagg-sidecar",
+				Component:       "prefill-worker",
+				Role:            "prefill",
+				PodName:         prefillPod,
+				NodeName:        prefillNode,
+				StartTime:       startTime.Add(4 * time.Millisecond).Format(time.RFC3339Nano),
+				EndTime:         startTime.Add(14 * time.Millisecond).Format(time.RFC3339Nano),
+				DurationNs:      10_000_000,
+				DurationMs:      10.0,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.pd_proxy.prefill_target":      "10.24.0.11:8000",
+					"llm_d.pd_proxy.prefill.duration_ms": 10.0,
+					"llm_d.pd_proxy.connector":           "nixlv2",
+					"simulated":                          true,
+				},
+			},
+			{
+				SpanID:          "sim_span_decode",
+				ParentSpanID:    "sim_span_epp",
+				TraceID:         traceID,
+				OperationName:   "decode",
+				ServiceName:     "llm-d-disagg-sidecar",
+				Component:       "decode-worker",
+				Role:            "decode",
+				PodName:         decodePod,
+				NodeName:        decodeNode,
+				StartTime:       decodeStartTime.Format(time.RFC3339Nano),
+				EndTime:         decodeStartTime.Add(time.Duration(decodeDurNs)).Format(time.RFC3339Nano),
+				DurationNs:      decodeDurNs,
+				DurationMs:      decodeDurMs,
+				ObservationKind: events.ObservationSimulated,
+				Status:          "ok",
+				Attributes: map[string]any{
+					"llm_d.pd_proxy.decode.duration_ms":      decodeDurMs,
+					"llm_d.pd_proxy.coordinator_overhead_ms": 1.4,
+					"llm_d.pd_proxy.connector":               "nixlv2",
+					"llm_d.pd_proxy.decode.target":           "localhost:8200",
+					"simulated":                              true,
+				},
+			},
+		}
+	}
 
 	if !stream {
 		fullText := strings.Join(tokens, "")
 		totalDur := 95 * time.Millisecond
 		totalNs := totalDur.Nanoseconds()
-		now := time.Now().UTC()
-		prefillMs := 18.5
+		now := startTime.Add(totalDur).UTC()
+		prefillMs := 10.0
+		decodeMs := 78.0
+		coordMs := 1.4
 		disagg := true
+		simSpans := buildSimSpans(now, totalNs, decodeMs)
 		s.hub.UpdateRequest(reqID, func(rec *events.RequestRecord) {
 			rec.Status = "completed"
 			rec.HTTPStatus = http.StatusOK
@@ -232,11 +418,23 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 				Explanation:             "[SIMULATED] Synthetic NIXL KV-cache transfer delta in local demo mode.",
 			}
 			events.FinalizeTimings(rec, &headersDur, nil, &totalDur, nil, promptTokens, len(tokens), &prefillMs)
+			rec.Timings.DecodeDurationMs.Value = &decodeMs
+			rec.Timings.DecodeDurationMs.ObservationKind = events.ObservationSimulated
+			rec.Timings.CoordinatorOverheadMs.Value = &coordMs
+			rec.Timings.CoordinatorOverheadMs.ObservationKind = events.ObservationSimulated
+			rec.Trace.Status = "enriched"
+			rec.Trace.ObservationKind = events.ObservationSimulated
+			rec.Trace.EnrichedAt = now.Format(time.RFC3339Nano)
+			rec.Trace.Spans = simSpans
 		})
 		s.hub.EmitWithMeta(reqID, events.EventRequestCompleted, "simulator", "observer-api",
 			"[SIMULATED] Non-streaming P/D inference completed",
 			events.ObservationSimulated, nil, map[string]any{"simulated": true, "total_duration_ms": float64(totalNs) / 1e6},
 			events.EmitMeta{Role: "client"})
+		s.hub.EmitWithMeta(reqID, events.EventTraceEnriched, "simulator", "otel-collector",
+			fmt.Sprintf("[SIMULATED] Correlated %d simulated OpenTelemetry spans in local demo mode", len(simSpans)),
+			events.ObservationSimulated, nil, map[string]any{"span_count": len(simSpans), "simulated": true},
+			events.EmitMeta{Role: "telemetry"})
 		if rec, ok := s.hub.GetRequest(reqID); ok {
 			s.metrics.RecordCompletion("completed", nil, nil, rec.Timings.TotalDurationMs.Value, rec.Timings.EndToEndTokensPerSec.Value, promptTokens, len(tokens))
 		}
@@ -261,14 +459,46 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 	var itlSamples []float64
 	var ttftDur *time.Duration
 	lastTok := time.Now()
+	emittedTokens := 0
 
 	for i, tok := range tokens {
+		delay := 6 * time.Millisecond
+		if i == 0 {
+			// Ensure first token arrives chronologically after simulated prefill (14ms), decode dispatch (15ms), and headers (16ms).
+			delay = 18 * time.Millisecond
+		}
 		select {
 		case <-ctx.Done():
+			cancelDur := time.Since(startTime)
+			cancelNs := cancelDur.Nanoseconds()
+			cancelAt := time.Now().UTC()
+			s.hub.UpdateRequest(reqID, func(rec *events.RequestRecord) {
+				rec.Status = "cancelled"
+				rec.HTTPStatus = 499
+				rec.CompletedAt = &cancelAt
+				events.FinalizeTimings(rec, &headersDur, ttftDur, &cancelDur, itlSamples, promptTokens, emittedTokens, nil)
+			})
+			cancelMs := math.Round(float64(cancelNs)/1e4) / 100
+			s.hub.EmitWithMeta(reqID, events.EventRequestCancelled, "simulator", "observer-api",
+				"[SIMULATED] Client cancelled in-flight inference request",
+				events.ObservationSimulated, nil, map[string]any{
+					"tokens_before_cancel": emittedTokens,
+					"total_duration_ms":    float64(cancelNs) / 1e6,
+					"simulated":            true,
+				}, events.EmitMeta{
+					Role:              "client",
+					Status:            "cancelled",
+					TimestampOverride: cancelAt.Format(time.RFC3339Nano),
+					ElapsedOverrideMs: &cancelMs,
+				})
+			if rec, ok := s.hub.GetRequest(reqID); ok {
+				s.metrics.RecordCompletion("cancelled", rec.Timings.TTFTMs.Value, rec.Timings.MeanITLMs.Value, rec.Timings.TotalDurationMs.Value, nil, promptTokens, emittedTokens)
+			}
 			return
-		case <-time.After(8 * time.Millisecond):
+		case <-time.After(delay):
 		}
 		now := time.Now()
+		emittedTokens++
 		if i == 0 {
 			d := now.Sub(startTime)
 			ttftDur = &d
@@ -310,182 +540,11 @@ func (s *Simulator) Execute(ctx context.Context, reqID, traceID string, startTim
 	totalDur := time.Since(startTime)
 	totalNs := totalDur.Nanoseconds()
 	now := time.Now().UTC()
-	prefillMs := 18.5
-	decodeMs := 42.0
+	prefillMs := 10.0
+	decodeMs := math.Max(1.0, math.Round((float64(totalNs)/1e6-decodeStartMs)*100)/100)
 	coordMs := 1.4
 	disagg := true
-
-	simSpans := []events.SpanNode{
-		{
-			SpanID:          "sim_span_root",
-			TraceID:         traceID,
-			OperationName:   "observer.infer",
-			ServiceName:     "pd-observer-api",
-			Component:       "observer-api",
-			Role:            "client",
-			StartTime:       startTime.Format(time.RFC3339Nano),
-			EndTime:         now.Format(time.RFC3339Nano),
-			DurationNs:      totalNs,
-			DurationMs:      math.Round((float64(totalNs)/1e6)*100) / 100,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes:      map[string]any{"simulated": true, "llm_d.request_id": reqID},
-		},
-		{
-			SpanID:          "sim_span_epp",
-			ParentSpanID:    "sim_span_root",
-			TraceID:         traceID,
-			OperationName:   "request_orchestration",
-			ServiceName:     "llm-d-router/epp",
-			Component:       "epp",
-			Role:            "router",
-			PodName:         "llm-d-router-epp-sim",
-			NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
-			StartTime:       startTime.Add(2 * time.Millisecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(6 * time.Millisecond).Format(time.RFC3339Nano),
-			DurationNs:      4_000_000,
-			DurationMs:      4.0,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.epp.pd.disaggregation_used": true,
-				"llm_d.epp.pd.prefill_pod_address": "10.24.0.11",
-				"llm_d.epp.pd.prefill_pod_port":    "8000",
-				"simulated":                        true,
-			},
-		},
-		{
-			SpanID:          "sim_span_epp_prefill_prof",
-			ParentSpanID:    "sim_span_epp",
-			TraceID:         traceID,
-			OperationName:   "run_scheduler_profile",
-			ServiceName:     "llm-d-router/epp",
-			Component:       "epp",
-			Role:            "router",
-			PodName:         "llm-d-router-epp-sim",
-			NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
-			StartTime:       startTime.Add(2500 * time.Microsecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(4000 * time.Microsecond).Format(time.RFC3339Nano),
-			DurationNs:      1_500_000,
-			DurationMs:      1.5,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.epp.scheduling.profile.name": "prefill",
-				"simulated":                         true,
-			},
-		},
-		{
-			SpanID:          "sim_span_epp_prefill_pick",
-			ParentSpanID:    "sim_span_epp_prefill_prof",
-			TraceID:         traceID,
-			OperationName:   "pick_endpoints",
-			ServiceName:     "llm-d-router/epp",
-			Component:       "epp",
-			Role:            "router",
-			PodName:         "llm-d-router-epp-sim",
-			NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
-			StartTime:       startTime.Add(3500 * time.Microsecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(3900 * time.Microsecond).Format(time.RFC3339Nano),
-			DurationNs:      400_000,
-			DurationMs:      0.4,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.epp.picker.top_endpoints": "[\"llm-d-pd-lab/qwen25-pd-disagg-prefill-sim-0\"]",
-				"simulated":                      true,
-			},
-		},
-		{
-			SpanID:          "sim_span_epp_decode_prof",
-			ParentSpanID:    "sim_span_epp",
-			TraceID:         traceID,
-			OperationName:   "run_scheduler_profile",
-			ServiceName:     "llm-d-router/epp",
-			Component:       "epp",
-			Role:            "router",
-			PodName:         "llm-d-router-epp-sim",
-			NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
-			StartTime:       startTime.Add(4100 * time.Microsecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(5800 * time.Microsecond).Format(time.RFC3339Nano),
-			DurationNs:      1_700_000,
-			DurationMs:      1.7,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.epp.scheduling.profile.name": "decode",
-				"simulated":                         true,
-			},
-		},
-		{
-			SpanID:          "sim_span_epp_decode_pick",
-			ParentSpanID:    "sim_span_epp_decode_prof",
-			TraceID:         traceID,
-			OperationName:   "pick_endpoints",
-			ServiceName:     "llm-d-router/epp",
-			Component:       "epp",
-			Role:            "router",
-			PodName:         "llm-d-router-epp-sim",
-			NodeName:        "gke-llm-d-pd-lab-system-pool-sim00",
-			StartTime:       startTime.Add(5200 * time.Microsecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(5700 * time.Microsecond).Format(time.RFC3339Nano),
-			DurationNs:      500_000,
-			DurationMs:      0.5,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.epp.picker.top_endpoints": "[\"llm-d-pd-lab/qwen25-pd-disagg-decode-sim-0\"]",
-				"simulated":                      true,
-			},
-		},
-		{
-			SpanID:          "sim_span_prefill",
-			ParentSpanID:    "sim_span_epp",
-			TraceID:         traceID,
-			OperationName:   "prefill",
-			ServiceName:     "llm-d-disagg-sidecar",
-			Component:       "prefill-worker",
-			Role:            "prefill",
-			PodName:         prefillPod,
-			NodeName:        prefillNode,
-			StartTime:       startTime.Add(7 * time.Millisecond).Format(time.RFC3339Nano),
-			EndTime:         startTime.Add(25 * time.Millisecond).Format(time.RFC3339Nano),
-			DurationNs:      18_500_000,
-			DurationMs:      18.5,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.pd_proxy.prefill_target":      "10.24.0.11:8000",
-				"llm_d.pd_proxy.prefill.duration_ms": 18.5,
-				"llm_d.pd_proxy.connector":           "nixlv2",
-				"simulated":                          true,
-			},
-		},
-		{
-			SpanID:          "sim_span_decode",
-			ParentSpanID:    "sim_span_prefill",
-			TraceID:         traceID,
-			OperationName:   "decode",
-			ServiceName:     "llm-d-disagg-sidecar",
-			Component:       "decode-worker",
-			Role:            "decode",
-			PodName:         decodePod,
-			NodeName:        decodeNode,
-			StartTime:       startTime.Add(26 * time.Millisecond).Format(time.RFC3339Nano),
-			EndTime:         now.Format(time.RFC3339Nano),
-			DurationNs:      42_000_000,
-			DurationMs:      42.0,
-			ObservationKind: events.ObservationSimulated,
-			Status:          "ok",
-			Attributes: map[string]any{
-				"llm_d.pd_proxy.decode.duration_ms":      42.0,
-				"llm_d.pd_proxy.coordinator_overhead_ms": 1.4,
-				"llm_d.pd_proxy.connector":               "nixlv2",
-				"llm_d.pd_proxy.decode.target":           "localhost:8200",
-				"simulated":                              true,
-			},
-		},
-	}
+	simSpans := buildSimSpans(now, totalNs, decodeMs)
 
 	s.hub.UpdateRequest(reqID, func(rec *events.RequestRecord) {
 		rec.Status = "completed"

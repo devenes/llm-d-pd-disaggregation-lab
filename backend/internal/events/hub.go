@@ -55,7 +55,8 @@ func (h *Hub) CreateRequest(reqID, traceID, model, routerMode, priorityBand stri
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
-	if len(h.order) >= h.maxRetained {
+	_, alreadyExists := h.records[reqID]
+	if !alreadyExists && len(h.order) >= h.maxRetained {
 		oldest := h.order[0]
 		h.order = h.order[1:]
 		delete(h.records, oldest)
@@ -170,7 +171,9 @@ func (h *Hub) CreateRequest(reqID, traceID, model, routerMode, priorityBand stri
 	rec.Topology = ComputeTopology(rec)
 	rec.LifecycleStages = ComputeLifecycleStages(rec)
 
-	h.order = append(h.order, reqID)
+	if !alreadyExists {
+		h.order = append(h.order, reqID)
+	}
 	h.records[reqID] = rec
 	return cloneRecord(rec)
 }

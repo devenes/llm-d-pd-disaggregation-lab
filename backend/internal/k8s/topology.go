@@ -3,6 +3,7 @@ package k8s
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -107,6 +108,21 @@ type Inspector struct {
 	podByIP    map[string]WorkerPodInfo
 }
 
+const defaultServiceAccountCAPath = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+
+func buildInClusterTLSConfig(caPath string) *tls.Config {
+	tlsCfg := &tls.Config{
+		MinVersion: tls.VersionTLS12,
+	}
+	if caBytes, err := os.ReadFile(caPath); err == nil {
+		pool := x509.NewCertPool()
+		if pool.AppendCertsFromPEM(caBytes) {
+			tlsCfg.RootCAs = pool
+		}
+	}
+	return tlsCfg
+}
+
 // NewInspector creates a new Kubernetes topology inspector.
 func NewInspector(cfg config.Config) *Inspector {
 	return &Inspector{
@@ -114,7 +130,7 @@ func NewInspector(cfg config.Config) *Inspector {
 		httpClient: &http.Client{
 			Timeout: 1500 * time.Millisecond,
 			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+				TLSClientConfig: buildInClusterTLSConfig(defaultServiceAccountCAPath),
 			},
 		},
 		podByIP: make(map[string]WorkerPodInfo),
@@ -236,7 +252,8 @@ func (ins *Inspector) fetchLiveTopology(ctx context.Context) (ClusterTopology, e
 			Spec struct {
 				NodeName       string `json:"nodeName"`
 				InitContainers []struct {
-					Name string `json:"name"`
+					Name          string `json:"name"`
+					RestartPolicy string `json:"restartPolicy"`
 				} `json:"initContainers"`
 				Containers []struct {
 					Name string `json:"name"`
@@ -303,6 +320,9 @@ func (ins *Inspector) fetchLiveTopology(ctx context.Context) (ClusterTopology, e
 		if len(roles) > 0 {
 			dsInfo.Roles = roles
 		}
+	} else if err != nil {
+		dsInfo.ObservationKind = events.ObservationUnavailable
+		dsInfo.Detail = "DisaggregatedSet lookup failed: " + err.Error()
 	}
 
 	// 4. Fetch LeaderWorkerSets
@@ -373,7 +393,11 @@ func (ins *Inspector) fetchLiveTopology(ctx context.Context) (ClusterTopology, e
 		}
 		containers := make([]string, 0, len(p.Spec.InitContainers)+len(p.Spec.Containers))
 		for _, ic := range p.Spec.InitContainers {
-			containers = append(containers, ic.Name+" (sidecar)")
+			if ic.RestartPolicy == "Always" {
+				containers = append(containers, ic.Name+" (sidecar)")
+			} else {
+				containers = append(containers, ic.Name+" (init)")
+			}
 		}
 		for _, c := range p.Spec.Containers {
 			containers = append(containers, c.Name)
@@ -408,12 +432,16 @@ func (ins *Inspector) fetchLiveTopology(ctx context.Context) (ClusterTopology, e
 			wp.NIXLRole = "kv_producer"
 			wp.NIXLPort = 5600
 			wp.NIXLTransport = "UCX (tcp,sm,self / DRAM)"
-			prefillPod = wp
+			if preferWorkerPod(prefillPod, wp) {
+				prefillPod = wp
+			}
 		} else if role == "decode" {
 			wp.NIXLRole = "kv_consumer"
 			wp.NIXLPort = 5600
 			wp.NIXLTransport = "UCX (tcp,sm,self / DRAM)"
-			decodePod = wp
+			if preferWorkerPod(decodePod, wp) {
+				decodePod = wp
+			}
 		}
 
 		workerPods = append(workerPods, wp)
@@ -500,6 +528,19 @@ func (ins *Inspector) fetchLiveTopology(ctx context.Context) (ClusterTopology, e
 			"decode_vllm_port":    8200,
 		},
 	}, nil
+}
+
+func preferWorkerPod(current, candidate WorkerPodInfo) bool {
+	if current.Name == "" {
+		return true
+	}
+	if candidate.Ready != current.Ready {
+		return candidate.Ready
+	}
+	if candidate.Phase == "Running" && current.Phase != "Running" {
+		return true
+	}
+	return false
 }
 
 func (ins *Inspector) getJSON(ctx context.Context, url, bearerToken string, dest any) error {

@@ -12,12 +12,12 @@ services:
       OBSERVER_REDACT_PROMPTS: "true"
       OBSERVER_CLUSTER_NAME: "llm-d-pd-lab"
       OBSERVER_NAMESPACE: "llm-d-pd-lab"
-      OBSERVER_DISAGGREGATED_SET_NAME: "qwen25-pd-disagg"
+      OBSERVER_DISAGGREGATEDSET_NAME: "qwen25-pd-disagg"
       OBSERVER_DEFAULT_MODEL: "Qwen/Qwen2.5-0.5B-Instruct"
       OBSERVER_ALLOWED_MODELS: "Qwen/Qwen2.5-0.5B-Instruct"
       OBSERVER_CORS_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "/pd-observer", "-healthcheck"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -30,4 +30,5 @@ services:
     ports:
       - "${FRONTEND_HOST_PORT:-5173}:8080"
     depends_on:
-      - pd-observer-api
+      pd-observer-api:
+        condition: service_healthy
