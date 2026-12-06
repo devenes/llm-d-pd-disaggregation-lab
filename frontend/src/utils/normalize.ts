@@ -1,4 +1,5 @@
 import type {
+  ConfigSnapshot,
   TopologySnapshot,
   MetricsSnapshot,
   RequestRecord,
@@ -8,6 +9,37 @@ import type {
   LifecycleEventType,
   LifecycleStage,
 } from '../types/pd';
+
+export function normalizeConfig(raw: any): ConfigSnapshot {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      execution_mode: 'live',
+      namespace: 'llm-d-pd-lab',
+      model_id: 'Qwen/Qwen2.5-0.5B-Instruct',
+      disaggregated_set_name: 'qwen25-pd-disagg',
+      gateway_url: '',
+      prometheus_url: '',
+      jaeger_query_url: '',
+      redact_prompts: true,
+    };
+  }
+  const execMode =
+    typeof raw.execution_mode === 'string' && raw.execution_mode
+      ? raw.execution_mode
+      : raw.mock_mode
+        ? 'simulated'
+        : 'live';
+  return {
+    execution_mode: execMode,
+    namespace: raw.namespace ?? 'llm-d-pd-lab',
+    model_id: raw.model_id ?? raw.default_model ?? 'Qwen/Qwen2.5-0.5B-Instruct',
+    disaggregated_set_name: raw.disaggregated_set_name ?? 'qwen25-pd-disagg',
+    gateway_url: raw.gateway_url ?? raw.upstream_url ?? '',
+    prometheus_url: raw.prometheus_url ?? '',
+    jaeger_query_url: raw.jaeger_query_url ?? '',
+    redact_prompts: Boolean(raw.redact_prompts ?? true),
+  };
+}
 
 export function normalizeTopology(raw: any): TopologySnapshot {
   if (!raw) {
@@ -117,6 +149,28 @@ export function normalizeMetrics(raw: any): MetricsSnapshot {
     raw?.observation_scope ??
     (raw?.mock_mode ? 'simulated' : 'aggregate');
 
+  const seriesByName = new Map<string, number | null>();
+  if (Array.isArray(raw?.series)) {
+    for (const s of raw.series) {
+      if (s && typeof s.name === 'string') {
+        seriesByName.set(
+          s.name,
+          typeof s.value === 'number' && Number.isFinite(s.value)
+            ? s.value
+            : null
+        );
+      }
+    }
+  }
+  const seriesNum = (name: string, fallback = 0): number => {
+    const v = seriesByName.get(name);
+    return v != null ? v : fallback;
+  };
+  const seriesNullable = (name: string): number | null => {
+    const v = seriesByName.get(name);
+    return v != null ? v : null;
+  };
+
   const xferCount = Number(nixl.transfer_count_total ?? 0);
   const bytesTotal = Number(nixl.bytes_transferred_total ?? 0);
   const xferSumSec = Number(nixl.xfer_time_seconds_sum ?? 0);
@@ -126,6 +180,7 @@ export function normalizeMetrics(raw: any): MetricsSnapshot {
   const expired = Number(nixl.expired_reqs_total ?? 0);
   const extHits = Number(nixl.external_prefix_cache_hits_total ?? 0);
   const extQueries = Number(nixl.external_prefix_cache_queries_total ?? 0);
+  const eppReqs = seriesNum('llm_d_epp_request_total', xferCount);
 
   return {
     timestamp: raw?.collected_at ?? new Date().toISOString(),
@@ -144,9 +199,9 @@ export function normalizeMetrics(raw: any): MetricsSnapshot {
       nixl_num_kv_expired_reqs: expired,
       external_prefix_cache_hits: extHits,
       external_prefix_cache_queries: extQueries,
-      kv_cache_usage_percent: 12.0,
-      num_requests_running: 0,
-      num_requests_waiting: 0,
+      kv_cache_usage_percent: seriesNullable('prefill_vllm_kv_cache_usage_percent'),
+      num_requests_running: seriesNum('prefill_vllm_requests_running', 0),
+      num_requests_waiting: seriesNum('prefill_vllm_requests_waiting', 0),
       e2e_request_latency_sum_seconds: 0,
       e2e_request_latency_count: 0,
       ttft_sum_seconds: 0,
@@ -165,16 +220,16 @@ export function normalizeMetrics(raw: any): MetricsSnapshot {
       nixl_num_kv_expired_reqs: 0,
       external_prefix_cache_hits: extHits,
       external_prefix_cache_queries: extQueries,
-      kv_cache_usage_percent: 15.0,
-      num_requests_running: 0,
-      num_requests_waiting: 0,
+      kv_cache_usage_percent: seriesNullable('decode_vllm_kv_cache_usage_percent'),
+      num_requests_running: seriesNum('decode_vllm_requests_running', 0),
+      num_requests_waiting: seriesNum('decode_vllm_requests_waiting', 0),
       e2e_request_latency_sum_seconds: 0,
       e2e_request_latency_count: 0,
       ttft_sum_seconds: 0,
       ttft_count: 0,
     },
     sidecar_requests_total: xferCount,
-    epp_requests_total: xferCount,
+    epp_requests_total: eppReqs,
     nixl_side_channel_port: 5600,
     nixl_transport_description:
       nixl.transport_backend ??
@@ -979,17 +1034,56 @@ export function normalizeBenchmarks(raw: any): BenchmarkSummary[] {
     const xferCount = Number(nixl.transfer_count_delta ?? 0);
     const xferSec = Number(nixl.xfer_time_seconds_delta ?? 0);
 
+    const normalizedSamples = (b.samples ?? []).map((s: any) => {
+      const prefillPod = s.prefill_pod_name || 'n/a';
+      const prefillNode = s.prefill_node_name || 'n/a';
+      const decodePod = s.decode_pod_name || 'n/a';
+      const decodeNode = s.decode_node_name || 'n/a';
+      const separateNodes =
+        typeof s.separate_nodes === 'boolean'
+          ? s.separate_nodes
+          : Boolean(
+              s.prefill_node_name &&
+                s.decode_node_name &&
+                s.prefill_node_name !== s.decode_node_name
+            );
+      return {
+        index: Number(s.index ?? 0),
+        request_id: s.request_id || `sample-${s.index}`,
+        status: s.status ?? 'completed',
+        ttft_ms: Number(s.ttft_ms ?? s.ttfb_ms ?? 0),
+        e2e_latency_ms: Number(s.duration_ms ?? 0),
+        mean_itl_ms: Number(s.mean_itl_ms ?? 0),
+        p95_itl_ms: Number(s.p95_itl_ms ?? 0),
+        tpot_ms: Number(s.mean_itl_ms ?? 0),
+        output_tokens: Number(s.completion_tokens ?? 0),
+        tokens_per_second: Number(s.tokens_per_sec ?? 0),
+        prefill_pod_name: prefillPod,
+        prefill_node_name: prefillNode,
+        decode_pod_name: decodePod,
+        decode_node_name: decodeNode,
+        separate_nodes: separateNodes,
+      };
+    });
+
+    const verifiedSeparateNodes =
+      typeof b.verified_separate_nodes === 'boolean'
+        ? b.verified_separate_nodes
+        : normalizedSamples.length > 0 &&
+          normalizedSamples.every((s: { separate_nodes: boolean }) => s.separate_nodes);
+
     return {
       id: b.run_id ?? b.id ?? 'bench',
       name:
-        b.name ??
+        b.name ||
+        b.config?.name ||
         `P/D ${b.config?.prompt_profile ?? 'short'} (${b.run_id ?? 'run'})`,
       execution_mode: b.is_simulated ? 'simulated' : 'live',
       provenance: b.is_simulated ? 'simulated' : 'measured',
       started_at: b.timestamp ?? new Date().toISOString(),
       completed_at: b.timestamp ?? new Date().toISOString(),
       config: {
-        name: b.name,
+        name: b.name || b.config?.name,
         prompt_preset:
           b.config?.prompt_profile ?? b.config?.prompt_preset ?? 'short',
         max_tokens: Number(b.config?.max_tokens ?? 32),
@@ -1001,7 +1095,7 @@ export function normalizeBenchmarks(raw: any): BenchmarkSummary[] {
       total_requests: Number(b.measured_count ?? 0),
       successful_requests: Number(b.completed_count ?? 0),
       failed_requests: Number(b.http_failure_count ?? 0),
-      verified_separate_nodes: true,
+      verified_separate_nodes: verifiedSeparateNodes,
       ttft_p50_ms: Number(ttft.p50 ?? 0),
       ttft_p95_ms: Number(ttft.p95 ?? 0),
       ttft_mean_ms: Number(ttft.mean ?? 0),
@@ -1018,23 +1112,7 @@ export function normalizeBenchmarks(raw: any): BenchmarkSummary[] {
       nixl_mean_xfer_ms: xferCount > 0 ? (xferSec / xferCount) * 1000 : 0,
       nixl_failed_transfers_delta: Number(nixl.failed_transfers_delta ?? 0),
       prefix_cache_hits_delta: Number(nixl.external_prefix_hits_delta ?? 0),
-      samples: (b.samples ?? []).map((s: any) => ({
-        index: Number(s.index ?? 0),
-        request_id: s.request_id ?? `sample-${s.index}`,
-        status: s.status ?? 'completed',
-        ttft_ms: Number(s.ttft_ms ?? s.ttfb_ms ?? 0),
-        e2e_latency_ms: Number(s.duration_ms ?? 0),
-        mean_itl_ms: Number(s.mean_itl_ms ?? 0),
-        p95_itl_ms: Number(s.p95_itl_ms ?? 0),
-        tpot_ms: Number(s.mean_itl_ms ?? 0),
-        output_tokens: Number(s.completion_tokens ?? 0),
-        tokens_per_second: Number(s.tokens_per_sec ?? 0),
-        prefill_pod_name: 'qwen25-pd-disagg-prefill',
-        prefill_node_name: 'prefill-pool',
-        decode_pod_name: 'qwen25-pd-disagg-decode',
-        decode_node_name: 'decode-pool',
-        separate_nodes: true,
-      })),
+      samples: normalizedSamples,
     };
   });
 }

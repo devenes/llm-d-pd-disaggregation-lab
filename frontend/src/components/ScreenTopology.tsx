@@ -32,6 +32,7 @@ interface ScreenTopologyProps {
   activeStage: string | null;
   streamingText: string;
   isStreaming: boolean;
+  requestError?: string | null;
   onSendRequest: (prompt: string, maxTokens: number, temperature: number) => void;
 }
 
@@ -47,7 +48,7 @@ const PROMPT_PRESETS: Record<string, { label: string; prompt: string }> = {
       'You are an AI infrastructure systems architect evaluating llm-d Prefill/Decode (P/D) disaggregation on Kubernetes with LeaderWorkerSet (LWS), DisaggregatedSet, and vLLM NixlConnector over UCX. ' +
       'Context background: In traditional monolithic LLM serving, a single vLLM replica executes both the initial prompt prefill phase (which is heavily compute-bound due to parallel attention and GEMM operations across all input tokens) and the iterative autoregressive decode phase (which is memory-bandwidth-bound because every generated token reads model weights and the growing KV cache from memory). ' +
       'When a long-context prompt arrives at a monolithic replica that is mid-generation for other requests, chunked prefill or scheduling stalls increase Inter-Token Latency (ITL) for active streaming users. ' +
-      'In llm-d P/D disaggregation, the Endpoint Picker (EPP) pd-profile-handler selects both a prefill worker and a decode worker, injecting the x-prefiller-host-port header. The decode worker llm-d-disagg-sidecar first sends the request with max_tokens=1 to the prefill worker, receives kv_transfer_params containing the remote NIXL side-channel host and port, and then instructs the local decode vLLM worker to pull the pre-computed KV cache blocks over NIXL/UCX before streaming the remaining output tokens. ' +
+      'In llm-d P/D disaggregation, the Endpoint Picker (EPP) disagg-profile-handler selects both a prefill worker and a decode worker, injecting the x-prefiller-host-port header. The decode worker llm-d-disagg-sidecar first sends the request with max_tokens=1 to the prefill worker, receives kv_transfer_params containing the remote NIXL side-channel host and port, and then instructs the local decode vLLM worker to pull the pre-computed KV cache blocks over NIXL/UCX before streaming the remaining output tokens. ' +
       'Question: Summarize the end-to-end request lifecycle, explain how TTFT and ITL behave under short vs long prompts, and describe what telemetry proves that KV-cache transfer occurred between distinct Kubernetes nodes.',
   },
   architecture: {
@@ -73,6 +74,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
   activeStage,
   streamingText,
   isStreaming,
+  requestError = null,
   onSendRequest,
 }) => {
   const [presetKey, setPresetKey] = useState<string>('short');
@@ -142,7 +144,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                 Observer API / Runner
               </div>
               <div className="text-[11px] text-slate-400 mt-1 font-mono">
-                POST /v1/completions (SSE)
+                POST /v1/chat/completions (SSE)
               </div>
             </div>
           ),
@@ -180,7 +182,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                 {routerPod?.name ?? 'llm-d-router-epp'}
               </div>
               <div className="text-[10px] text-indigo-300 mt-0.5 font-mono">
-                pd-profile-handler + x-prefiller-host-port
+                disagg-profile-handler + x-prefiller-host-port
               </div>
             </div>
           ),
@@ -255,7 +257,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                 Node: {prefillPod?.node_name ?? prefillNode?.name ?? 'prefill-pool'}
               </div>
               <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
-                vLLM :8000 | NIXL :5557 (NixlConnector)
+                vLLM :8000 | NIXL :5600 (NixlConnector)
               </div>
             </div>
           ),
@@ -414,7 +416,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
         id: 'e-nixl-kv',
         source: 'prefill-worker',
         target: 'decode-worker',
-        label: '4. NIXL KV-Cache Transfer (UCX :5557)',
+        label: '4. NIXL KV-Cache Transfer (UCX :5600)',
         animated: true,
         style: {
           stroke: nixlHighlighted ? '#22d3ee' : '#06b6d4',
@@ -648,10 +650,14 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label
+                    htmlFor="playground-preset-select"
+                    className="block text-xs text-slate-400 mb-1"
+                  >
                     Prompt Preset
                   </label>
                   <select
+                    id="playground-preset-select"
                     data-testid="preset-select"
                     value={presetKey}
                     onChange={(e) => handlePresetChange(e.target.value)}
@@ -665,10 +671,14 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label
+                    htmlFor="playground-max-tokens"
+                    className="block text-xs text-slate-400 mb-1"
+                  >
                     Max Output Tokens
                   </label>
                   <input
+                    id="playground-max-tokens"
                     data-testid="max-tokens-input"
                     type="number"
                     min={1}
@@ -679,10 +689,14 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label
+                    htmlFor="playground-temperature"
+                    className="block text-xs text-slate-400 mb-1"
+                  >
                     Temperature
                   </label>
                   <input
+                    id="playground-temperature"
                     type="number"
                     step={0.1}
                     min={0}
@@ -695,10 +709,14 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">
+                <label
+                  htmlFor="playground-prompt-input"
+                  className="block text-xs text-slate-400 mb-1"
+                >
                   Prompt ({prompt.length} chars)
                 </label>
                 <textarea
+                  id="playground-prompt-input"
                   data-testid="prompt-input"
                   rows={3}
                   value={prompt}
@@ -714,7 +732,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                   disabled={isStreaming}
                   className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50 transition"
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   {isStreaming
                     ? 'Streaming Disaggregated Response...'
                     : 'Send Disaggregated Request'}
@@ -728,6 +746,16 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                   </span>
                 )}
               </div>
+
+              {requestError && (
+                <div
+                  role="alert"
+                  data-testid="request-error-banner"
+                  className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs font-mono text-rose-200"
+                >
+                  Inference request failed: {requestError}
+                </div>
+              )}
             </form>
 
             {/* Streaming Output & Instant Metrics */}
@@ -871,14 +899,14 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                   <span className="text-slate-400">Side-Channel Port:</span>
                   <span className="text-slate-200">
                     VLLM_NIXL_SIDE_CHANNEL_PORT=
-                    {metrics?.nixl_side_channel_port ?? 5557}
+                    {metrics?.nixl_side_channel_port ?? 5600}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-400">Transport Backend:</span>
                   <span className="text-slate-200">
                     {metrics?.nixl_transport_description ??
-                      'NIXL UCX TCP socket transport (UCX_TLS=shm,tcp,cuda_copy)'}
+                      'NIXL UCX TCP over Pod network (UCX_TLS=tcp,sm,self)'}
                   </span>
                 </div>
               </div>
@@ -957,7 +985,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
 
                   <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
                     <div className="text-slate-400 font-mono text-[11px]">
-                      vllm:nixl_num_failed_transfers
+                      vllm:nixl_num_failed_transfers_total
                     </div>
                     <div
                       data-testid="metric-nixl-failed-transfers"
@@ -1016,13 +1044,13 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                     data-testid="inspector-node-title"
                     className="text-base font-semibold text-slate-100 mt-0.5 flex items-center gap-2"
                   >
-                    <Server className="h-4 w-4 text-sky-400" />
+                    <Server className="h-4 w-4 text-sky-400" aria-hidden="true" />
                     {inspectorTarget === 'prefill-worker' &&
                       'Prefill Worker (LWS Role: prefill)'}
                     {inspectorTarget === 'decode-worker' &&
                       'Decode Worker + Sidecar (LWS Role: decode)'}
                     {inspectorTarget === 'disagg-set' &&
-                      'DisaggregatedSet (qwen25-pd-disagg)'}
+                      `DisaggregatedSet (${topology?.disaggregated_set.name ?? 'qwen25-pd-disagg'})`}
                     {inspectorTarget === 'gateway-epp' &&
                       'Envoy Gateway + llm-d Endpoint Picker (EPP)'}
                     {inspectorTarget === 'client' &&
@@ -1054,19 +1082,19 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                     <div className="flex justify-between">
                       <span className="text-slate-400">Node Pool Label:</span>
                       <span className="text-slate-200">
-                        llm-d.ai/workload-pool=prefill-pool
+                        llm-d.ai/pd-role=prefill
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Pod IP:</span>
                       <span className="text-slate-200">
-                        {prefillPod?.pod_ip ?? '10.28.1.10'}
+                        {prefillPod?.pod_ip || 'n/a'}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Listening Ports:</span>
                       <span className="text-slate-200">
-                        8000 (vLLM HTTP), 5557 (NIXL UCX)
+                        8000 (vLLM HTTP), 5600 (NIXL UCX)
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -1078,7 +1106,9 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                     <div className="flex justify-between">
                       <span className="text-slate-400">KV Cache Usage:</span>
                       <span className="text-slate-200">
-                        {(metrics?.prefill.kv_cache_usage_percent ?? 0).toFixed(2)}%
+                        {metrics?.prefill.kv_cache_usage_percent != null
+                          ? `${metrics.prefill.kv_cache_usage_percent.toFixed(2)}%`
+                          : 'n/a (unavailable)'}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -1109,13 +1139,13 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                     <div className="flex justify-between">
                       <span className="text-slate-400">Node Pool Label:</span>
                       <span className="text-slate-200">
-                        llm-d.ai/workload-pool=decode-pool
+                        llm-d.ai/pd-role=decode
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Pod IP:</span>
                       <span className="text-slate-200">
-                        {decodePod?.pod_ip ?? '10.28.2.10'}
+                        {decodePod?.pod_ip || 'n/a'}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -1138,7 +1168,9 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
                     <div className="flex justify-between">
                       <span className="text-slate-400">KV Cache Usage:</span>
                       <span className="text-slate-200">
-                        {(metrics?.decode.kv_cache_usage_percent ?? 0).toFixed(2)}%
+                        {metrics?.decode.kv_cache_usage_percent != null
+                          ? `${metrics.decode.kv_cache_usage_percent.toFixed(2)}%`
+                          : 'n/a (unavailable)'}
                       </span>
                     </div>
                   </div>
@@ -1233,7 +1265,7 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5 text-indigo-400" />
+                <Layers className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
                 Kubernetes Node Pool Inventory
               </h4>
               <span className="text-xs font-mono text-slate-400">
@@ -1244,9 +1276,9 @@ export const ScreenTopology: React.FC<ScreenTopologyProps> = ({
               <table className="data-table text-xs font-mono">
                 <thead>
                   <tr className="border-b border-slate-800 text-left text-slate-400">
-                    <th className="py-1.5 pr-2">Node</th>
-                    <th className="py-1.5 px-2">Pool / Role</th>
-                    <th className="py-1.5 pl-2">Type</th>
+                    <th scope="col" className="py-1.5 pr-2">Node</th>
+                    <th scope="col" className="py-1.5 px-2">Pool / Role</th>
+                    <th scope="col" className="py-1.5 pl-2">Type</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">

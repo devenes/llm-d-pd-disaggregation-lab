@@ -274,7 +274,7 @@ export interface NIXLWorkerMetrics {
   nixl_num_kv_expired_reqs: number;
   external_prefix_cache_hits: number;
   external_prefix_cache_queries: number;
-  kv_cache_usage_percent: number;
+  kv_cache_usage_percent: number | null;
   num_requests_running: number;
   num_requests_waiting: number;
   e2e_request_latency_sum_seconds: number;

@@ -57,7 +57,7 @@ spec:
     subtitle: 'How Kubernetes orchestrates multi-role disaggregated inference topologies',
     badge: 'Kubernetes CRDs',
     summary:
-      'LeaderWorkerSet (leaderworkerset.x-k8s.io/v1) manages a single homogeneous group of leader/worker Pods (such as tensor/pipeline-parallel shards). DisaggregatedSet (disaggregatedset.x-k8s.io/v1) sits one level higher: it declarative orchestrates multiple named roles (prefill and decode) by automatically generating and coordinating child LeaderWorkerSet resources.',
+      'LeaderWorkerSet (leaderworkerset.x-k8s.io/v1) manages a single homogeneous group of leader/worker Pods (such as tensor/pipeline-parallel shards). DisaggregatedSet (disaggregatedset.x-k8s.io/v1) sits one level higher: it declaratively orchestrates multiple named roles (prefill and decode) by automatically generating and coordinating child LeaderWorkerSet resources.',
     keyPoints: [
       'DisaggregatedSet (disaggregatedset.x-k8s.io/v1) defines roles[] (prefill, decode) in a single atomic manifest.',
       'The DisaggregatedSet controller reconciles one child LeaderWorkerSet per role and injects llm-d.ai/role and disaggregatedset.x-k8s.io/role labels.',
@@ -84,9 +84,9 @@ spec:
     subtitle: 'How llm-d-epp and llm-d-disagg-sidecar orchestrate the 2-phase P/D handshake',
     badge: 'Routing & Control Plane',
     summary:
-      'When a request arrives at the Envoy Gateway, the llm-d Endpoint Picker (EPP) runs the pd-profile-handler plugin. It selects both a decode worker and a prefill worker, routing the request to the decode Pod while attaching the chosen prefill endpoint in the x-prefiller-host-port HTTP header.',
+      'When a request arrives at the Envoy Gateway, the llm-d Endpoint Picker (EPP) runs the disagg-profile-handler plugin. It selects both a decode worker and a prefill worker, routing the request to the decode Pod while attaching the chosen prefill endpoint in the x-prefiller-host-port HTTP header.',
     keyPoints: [
-      'Step 1: Envoy calls llm-d-epp over gRPC ext_proc; pd-profile-handler selects Decode Pod (:8000) and sets x-prefiller-host-port=<prefill-ip>:8000.',
+      'Step 1: Envoy calls llm-d-epp over gRPC ext_proc; disagg-profile-handler selects Decode Pod (:8000) and sets x-prefiller-host-port=<prefill-ip>:8000.',
       'Step 2: Decode Pod llm-d-disagg-sidecar (:8000) intercepts the request and sends a prefill request with max_tokens=1 and do_remote_decode=true to the Prefill Pod.',
       'Step 3: Prefill vLLM computes the prompt KV cache and returns kv_transfer_params (remote NIXL host/port/block IDs).',
       'Step 4: Decode sidecar forwards the original request + kv_transfer_params to local Decode vLLM (:8200), which pulls KV blocks via NIXL and streams tokens.',
@@ -95,7 +95,7 @@ spec:
 Container 1: routing-proxy (llm-d-router-disagg-sidecar:v1.0.0)
   --port=8000 --model-server-port=8200 --kv-connector=nixlv2
 Container 2: vllm-worker (vLLM with NixlConnector)
-  --port=8200 --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_both"}'`,
+  --port=8200 --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer"}'`,
   },
   {
     id: 'nixl-kv-transfer',
@@ -103,17 +103,17 @@ Container 2: vllm-worker (vLLM with NixlConnector)
     subtitle: 'Zero-copy / low-overhead KV block movement via NixlConnector and UCX',
     badge: 'Data Plane',
     summary:
-      'Instead of recomputing attention keys and values on the decode node, vLLM uses the NVIDIA Inference Xfer Library (NIXL) connector (NixlConnector). Prefill registers its paged KV-cache memory buffers over a NIXL side channel (port 5557) and transfers KV blocks directly to Decode over UCX (RDMA on InfiniBand/RoCE or TCP/shared-memory sockets in development/cloud TCP environments).',
+      'Instead of recomputing attention keys and values on the decode node, vLLM uses the NVIDIA Inference Xfer Library (NIXL) connector (NixlConnector). Prefill registers its paged KV-cache memory buffers over a NIXL side channel (port 5600) and transfers KV blocks directly to Decode over UCX (RDMA on InfiniBand/RoCE or TCP/shared-memory sockets in development/cloud TCP environments).',
     keyPoints: [
-      'Configured via --kv-transfer-config \'{"kv_connector":"NixlConnector","kv_role":"kv_both"}\'.',
-      'Side-channel handshake uses VLLM_NIXL_SIDE_CHANNEL_HOST (Pod IP) and VLLM_NIXL_SIDE_CHANNEL_PORT=5557.',
-      'Verified via Prometheus metrics: vllm:nixl_xfer_time_seconds, vllm:nixl_post_time_seconds, vllm:nixl_bytes_transferred, and vllm:nixl_num_failed_transfers.',
+      'Configured via --kv-transfer-config \'{"kv_connector":"NixlConnector","kv_role":"kv_producer"}\' on Prefill and "kv_consumer" on Decode.',
+      'Side-channel handshake uses VLLM_NIXL_SIDE_CHANNEL_HOST (Pod IP) and VLLM_NIXL_SIDE_CHANNEL_PORT=5600.',
+      'Verified via Prometheus metrics: vllm:nixl_xfer_time_seconds, vllm:nixl_post_time_seconds, vllm:nixl_bytes_transferred, and vllm:nixl_num_failed_transfers_total.',
     ],
     codeSnippet: `# Key Prometheus NIXL metrics exposed on /metrics:
-vllm:nixl_xfer_time_seconds_count   # Total completed KV-cache transfers
-vllm:nixl_xfer_time_seconds_sum     # Cumulative transfer duration (seconds)
-vllm:nixl_bytes_transferred_sum     # Total KV-cache bytes moved across nodes
-vllm:nixl_num_failed_transfers      # Failed NIXL transfers (must be 0)`,
+vllm:nixl_xfer_time_seconds_count     # Total completed KV-cache transfers
+vllm:nixl_xfer_time_seconds_sum       # Cumulative transfer duration (seconds)
+vllm:nixl_bytes_transferred_sum       # Total KV-cache bytes moved across nodes
+vllm:nixl_num_failed_transfers_total  # Failed NIXL transfers (must be 0)`,
   },
   {
     id: 'ttft-vs-itl',
@@ -141,7 +141,7 @@ vllm:nixl_num_failed_transfers      # Failed NIXL transfers (must be 0)`,
     keyPoints: [
       'Short prompts (~20–50 tokens) at concurrency=1 have tiny prefill compute, so 2-phase sidecar + NIXL socket setup adds slight TTFT overhead.',
       'Long prompts (hundreds to thousands of tokens) amortize transfer setup while keeping heavy prefill compute off the decode node.',
-      'Over TCP transport (UCX_TLS=shm,tcp), KV transfer latency is higher than over GPUDirect RDMA — making honest transport labeling essential.',
+      'Over TCP transport (UCX_TLS=tcp,sm,self), KV transfer latency is higher than over GPUDirect RDMA — making honest transport labeling essential.',
     ],
     codeSnippet: `# Regime comparison:
 Short Prompt (35 tok, c=1)  : Prefill is fast -> Sidecar + NIXL TCP overhead is visible in TTFT

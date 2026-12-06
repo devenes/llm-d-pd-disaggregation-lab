@@ -29,3 +29,23 @@ func TestValidateUpstreamURLBlocksSSRF(t *testing.T) {
 		t.Fatalf("expected allowlisted in-cluster router URL to succeed: %v", err)
 	}
 }
+
+func TestValidateRejectsDisallowedDefaultModel(t *testing.T) {
+	cfg := Default()
+	cfg.DefaultModel = "Evil/NotInAllowlist"
+	if err := cfg.Validate(); err == nil {
+		t.Fatalf("expected Validate() to fail when DefaultModel is not in AllowedModels")
+	}
+}
+
+func TestLoadFromEnvDisaggregatedSetFallback(t *testing.T) {
+	t.Setenv("OBSERVER_DISAGGREGATEDSET_NAME", "")
+	t.Setenv("OBSERVER_DISAGGREGATED_SET_NAME", "custom-pd-set")
+	cfg, err := LoadFromEnv()
+	if err != nil {
+		t.Fatalf("LoadFromEnv failed: %v", err)
+	}
+	if cfg.DisaggregatedSetName != "custom-pd-set" {
+		t.Fatalf("expected DisaggregatedSetName=custom-pd-set, got %q", cfg.DisaggregatedSetName)
+	}
+}

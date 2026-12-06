@@ -9,6 +9,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${ROOT_DIR}/deploy/versions.env"
 
+if [[ -z "${PROJECT_ID}" || "${PROJECT_ID}" == "your-gcp-project-id" ]]; then
+  echo "ERROR: PROJECT_ID must be set to your real GCP project ID (e.g. export PROJECT_ID=my-gcp-project)." >&2
+  exit 1
+fi
+
 echo "=== 1. Building ${VLLM_NIXL_IMAGE} (linux/amd64) ==="
 docker build --platform linux/amd64 \
   -t "${VLLM_NIXL_IMAGE}" \

@@ -18,6 +18,8 @@ spec:
         - protocol: TCP
           port: 4318
         - protocol: TCP
+          port: 8889
+        - protocol: TCP
           port: 9090
         - protocol: TCP
           port: 14269
@@ -51,8 +53,12 @@ spec:
           port: 5556
         - protocol: TCP
           port: 5559
-    - ports:
-        # Allow UCX dynamic TCP socket ports between prefill and decode workers within the cluster
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: model-server
+      ports:
+        # Allow UCX dynamic TCP socket ports exclusively between peer prefill and decode model-server pods
         - protocol: TCP
           port: 30000
           endPort: 65535

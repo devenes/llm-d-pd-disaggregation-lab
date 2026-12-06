@@ -197,7 +197,9 @@ func (mc *MetricsCollector) CaptureNIXLSnapshot(ctx context.Context) NIXLRawSnap
 		snap.PostTimeCount = completed
 		snap.PostTimeSum = completed * 0.0008
 		snap.BytesTransferredCount = completed
-		snap.BytesTransferredSum = completed * math.Max(1, promptToks) * 2048
+		if completed > 0 {
+			snap.BytesTransferredSum = math.Max(completed, promptToks) * 2048
+		}
 		snap.ExternalPrefixHits = completed
 		return snap
 	}
@@ -473,15 +475,20 @@ func (mc *MetricsCollector) GetSummary(ctx context.Context) MetricsSummary {
 		decodeStatus = "simulated"
 		sidecarStatus = "simulated"
 		xferCount := completed
-		bytesTotal := completed * math.Max(1, promptToks) * 2048
+		bytesTotal := 0.0
+		if xferCount > 0 {
+			bytesTotal = math.Max(xferCount, promptToks) * 2048
+		}
 		meanBytes := 0.0
+		meanXferMs := 0.0
+		meanPostMs := 0.0
 		if xferCount > 0 {
 			meanBytes = math.Round(bytesTotal / xferCount)
+			meanXferMs = 4.20
+			meanPostMs = 0.80
 		}
 		xferSum := math.Round(completed*0.0042*10000) / 10000
-		meanXferMs := 4.20
 		postSum := math.Round(completed*0.0008*10000) / 10000
-		meanPostMs := 0.80
 		zero := 0.0
 		nixlSummary = NIXLMetricsSummary{
 			ObservationKind:            events.ObservationSimulated,
@@ -726,10 +733,27 @@ func buildLiveUpstreamAndRoleSeries(eppRes promScrapeResult, eppOK bool, prefill
 
 	readyVal, readyKind := lookup(eppRes, eppOK, "llm_d_epp_ready_endpoints")
 	reqVal, reqKind := lookup(eppRes, eppOK, "llm_d_epp_request_total")
+	lookupPercent := func(res promScrapeResult, ok bool, key string) (*float64, events.ObservationKind) {
+		if !ok {
+			return nil, events.ObservationUnavailable
+		}
+		if v, exists := res.Values[key]; exists {
+			pct := math.Round(v*10000) / 100
+			return &pct, events.ObservationAggregate
+		}
+		if res.Registered[key] {
+			zero := 0.0
+			return &zero, events.ObservationAggregate
+		}
+		return nil, events.ObservationUnavailable
+	}
+
 	pRunVal, pRunKind := lookup(prefillRes, pOK, "vllm:num_requests_running")
 	pWaitVal, pWaitKind := lookup(prefillRes, pOK, "vllm:num_requests_waiting")
+	pKVVal, pKVKind := lookupPercent(prefillRes, pOK, "vllm:kv_cache_usage_perc")
 	dRunVal, dRunKind := lookup(decodeRes, dOK, "vllm:num_requests_running")
 	dWaitVal, dWaitKind := lookup(decodeRes, dOK, "vllm:num_requests_waiting")
+	dKVVal, dKVKind := lookupPercent(decodeRes, dOK, "vllm:kv_cache_usage_perc")
 
 	return []MetricSeries{
 		{
@@ -777,6 +801,17 @@ func buildLiveUpstreamAndRoleSeries(eppRes promScrapeResult, eppOK bool, prefill
 			Explanation:     "Requests queued on the prefill-pool worker.",
 		},
 		{
+			Name:            "prefill_vllm_kv_cache_usage_percent",
+			Label:           "Prefill Worker KV Cache Usage",
+			Category:        "prefill",
+			Role:            "prefill",
+			Value:           pKVVal,
+			Unit:            "%",
+			ObservationKind: pKVKind,
+			Source:          "prefill-vllm (:8000/metrics)",
+			Explanation:     "Observed KV cache utilization percentage from vllm:kv_cache_usage_perc on the prefill worker.",
+		},
+		{
 			Name:            "decode_vllm_requests_running",
 			Label:           "Decode Worker Running Requests",
 			Category:        "decode",
@@ -797,6 +832,17 @@ func buildLiveUpstreamAndRoleSeries(eppRes promScrapeResult, eppOK bool, prefill
 			ObservationKind: dWaitKind,
 			Source:          "decode-vllm (:8200/metrics)",
 			Explanation:     "Requests queued on the decode-pool worker.",
+		},
+		{
+			Name:            "decode_vllm_kv_cache_usage_percent",
+			Label:           "Decode Worker KV Cache Usage",
+			Category:        "decode",
+			Role:            "decode",
+			Value:           dKVVal,
+			Unit:            "%",
+			ObservationKind: dKVKind,
+			Source:          "decode-vllm (:8200/metrics)",
+			Explanation:     "Observed KV cache utilization percentage from vllm:kv_cache_usage_perc on the decode worker.",
 		},
 	}
 }
@@ -844,6 +890,7 @@ func (mc *MetricsCollector) scrapeSingleEndpoint(ctx context.Context, targetURL,
 	}
 
 	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64*1024), 256*1024)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if line == "" {
@@ -856,23 +903,67 @@ func (mc *MetricsCollector) scrapeSingleEndpoint(ctx context.Context, targetURL,
 			}
 			continue
 		}
-		fields := strings.Fields(line)
-		if len(fields) < 2 {
+		name, val, ok := parsePrometheusSampleLine(line)
+		if !ok {
 			continue
 		}
-		rawToken := fields[0]
-		name := rawToken
-		if idx := strings.IndexByte(rawToken, '{'); idx != -1 {
-			name = rawToken[:idx]
-		}
 		out.Registered[name] = true
-
-		val, err := strconv.ParseFloat(fields[len(fields)-1], 64)
-		if err == nil {
-			out.Values[name] += val
-		}
+		out.Values[name] += val
 	}
 	return out, scanner.Err()
+}
+
+// parsePrometheusSampleLine parses a Prometheus text exposition sample line of the form:
+// metric_name[{label="value",...}] <value> [timestamp]
+func parsePrometheusSampleLine(line string) (string, float64, bool) {
+	i := 0
+	for i < len(line) && line[i] != '{' && line[i] != ' ' && line[i] != '\t' {
+		i++
+	}
+	if i == 0 || i >= len(line) {
+		return "", 0, false
+	}
+	name := line[:i]
+
+	rest := line[i:]
+	if strings.HasPrefix(rest, "{") {
+		inQuotes := false
+		escaped := false
+		closeIdx := -1
+		for j := 1; j < len(rest); j++ {
+			ch := rest[j]
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' && inQuotes {
+				escaped = true
+				continue
+			}
+			if ch == '"' {
+				inQuotes = !inQuotes
+				continue
+			}
+			if ch == '}' && !inQuotes {
+				closeIdx = j
+				break
+			}
+		}
+		if closeIdx == -1 {
+			return "", 0, false
+		}
+		rest = rest[closeIdx+1:]
+	}
+
+	valueFields := strings.Fields(rest)
+	if len(valueFields) == 0 {
+		return "", 0, false
+	}
+	val, err := strconv.ParseFloat(valueFields[0], 64)
+	if err != nil || math.IsNaN(val) || math.IsInf(val, 0) {
+		return "", 0, false
+	}
+	return name, val, true
 }
 
 func hasMetric(res promScrapeResult, keys ...string) bool {

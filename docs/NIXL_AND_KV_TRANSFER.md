@@ -73,7 +73,7 @@ vllm serve Qwen/Qwen2.5-0.5B-Instruct \
 
 - **Current Lab Transport (`cpu-amx-nixl-tcp`)**:
   - Uses **NIXL `1.5.1` with the OpenUCX backend over TCP sockets (`UCX_TLS=tcp,sm,self`)** moving paged KV blocks between DRAM buffers across two separate GKE `c3-standard-22` (Intel Sapphire Rapids AMX) nodes (`prefill-pool` and `decode-pool`).
-  - Why: The GCP project (`your-gcp-project-id`) has `GPUS_ALL_REGIONS = 0` quota, preventing GPU node provisioning. Rather than substituting a fake simulator, this lab runs the **real upstream `vLLM` + `NixlConnector` + `UCX` C++ data plane** on separate physical GKE nodes using `kv_buffer_device: "cpu"`.
+  - Why: When the target GCP project has `GPUS_ALL_REGIONS = 0` quota, GPU node provisioning is unavailable. Rather than substituting a fake simulator, this lab runs the **real upstream `vLLM` + `NixlConnector` + `UCX` C++ data plane** on separate physical GKE nodes using `kv_buffer_device: "cpu"`.
   - **Honest Labeling**: This is explicitly labeled throughout the UI, APIs, and artifacts as **TCP development/test transport (non-RDMA)**. It validates the complete control plane (`DisaggregatedSet`, `LeaderWorkerSet`, `llm-d-epp`, `llm-d-disagg-sidecar`) and real NIXL KV-cache block transfer semantics without claiming InfiniBand/RoCE GPUDirect RDMA bandwidth.
 
 ---

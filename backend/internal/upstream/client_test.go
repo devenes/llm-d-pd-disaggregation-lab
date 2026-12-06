@@ -153,3 +153,56 @@ func TestClientStreamingCancellationAndSpanCorrelation(t *testing.T) {
 		t.Fatalf("expected cancelled request status, got %s", cancelledRec.Status)
 	}
 }
+
+func TestClientMidStreamDisconnectMarksRequestFailed(t *testing.T) {
+	upstreamSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Content-Length", "4096")
+		w.WriteHeader(http.StatusOK)
+		_, _ = fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":\"Partial \"}}]}\n\n")
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+		if hj, ok := w.(http.Hijacker); ok {
+			if conn, _, err := hj.Hijack(); err == nil {
+				_ = conn.Close()
+			}
+		}
+	}))
+	defer upstreamSrv.Close()
+
+	cfg := config.Default()
+	cfg.MockMode = false
+	cfg.UpstreamURL = upstreamSrv.URL
+	cfg.AllowedUpstreamHosts = []string{"127.0.0.1", "localhost"}
+
+	hub := events.NewHub(20, true)
+	metrics := telemetry.NewMetricsCollector(cfg)
+	inspector := k8s.NewInspector(cfg)
+	client := NewClient(cfg, hub, nil, metrics, inspector)
+
+	startTime := time.Now().UTC()
+	hub.CreateRequest("req_broken_1", "trace_broken_1", cfg.DefaultModel, cfg.RouterMode, "standard-traffic", true, false, "", map[string]any{}, startTime)
+	recW := httptest.NewRecorder()
+
+	client.Forward(context.Background(), "req_broken_1", startTime, InferRequest{
+		Model:     cfg.DefaultModel,
+		Messages:  []ChatMessage{{Role: "user", Content: "Stream interrupt test"}},
+		MaxTokens: 16,
+		Stream:    true,
+	}, recW, true)
+
+	rec, ok := hub.GetRequest("req_broken_1")
+	if !ok {
+		t.Fatalf("expected request record to exist")
+	}
+	if rec.Status != "failed" {
+		t.Fatalf("expected status=failed on interrupted SSE stream, got %q", rec.Status)
+	}
+	if rec.HTTPStatus != http.StatusBadGateway {
+		t.Fatalf("expected HTTPStatus=502 on interrupted SSE stream, got %d", rec.HTTPStatus)
+	}
+	if rec.ErrorMessage == "" {
+		t.Fatalf("expected non-empty error message on interrupted SSE stream")
+	}
+}

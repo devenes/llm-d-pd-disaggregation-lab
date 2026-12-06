@@ -112,7 +112,7 @@ All lifecycle events and OpenTelemetry spans are normalized against a single can
 | **7** | `kv_cache_transfer` | `kv_transfer_observed` (`nixl.transfer.window`) | `decode-vllm & prefill-vllm /metrics` | **`start_offset_ms: null`**, **`duration_ms: null`** (`position_basis: "inferred_between_prefill_and_decode"`, `observation_kind: "aggregate"`). Displays scrape capture window (`captured_before_at -> captured_after_at`) and marks per-request span `unavailable` |
 | **8** | `decode_kv_access` | `decode_started` (`decode.started`) | `llm-d-disagg-sidecar -> decode-vllm` | Milestone at Decode sidecar `decode` span start (`aggregate` / `observed`) |
 | **9** | `decode_execution_start` | `response_headers_received`, `first_token_emitted` | `pd-observer-api` & `decode-vllm` | Distinguishes HTTP 200 header arrival (`model.request.started`) from first token emission (`model.first_token`, True TTFT, `measured`) |
-| **10** | `token_streaming` | `token_streamed` (`model.token`), `decode_completed` | `pd-observer-api` SSE stream | Autoregressive token stream (`span_start_ms = TTFT`, `duration_ms = streamEnd - TTFT`, `measured`) |
+| **10** | `token_streaming` | `decode_token` (`model.token`), `decode_completed` | `pd-observer-api` SSE stream | Autoregressive token stream (`span_start_ms = TTFT`, `duration_ms = streamEnd - TTFT`, `measured`) |
 | **11** | `request_completion` | `request_completed` (`request.completed`) | `pd-observer-api` | **Milestone** (`duration_ms: null`, `position_basis: "milestone_offset"`, `measured`). Full E2E latency is kept in the request summary rather than duplicated as completion duration |
 
 ---
@@ -155,7 +155,7 @@ Provides seven interactive engineering modules covering Prefill vs. Decode compu
 
 All live verification artifacts were captured from the GKE cluster (`llm-d-pd-lab`, zone `us-west4-a`) and are preserved under [`artifacts/test-results/`](./artifacts/test-results/), including [`timeline-lifecycle-verification.json`](./artifacts/test-results/timeline-lifecycle-verification.json) and [`final-verification-report.json`](./artifacts/test-results/final-verification-report.json).
 
-> **Cloud Environment Lifecycle Notice**: To prevent ongoing cloud compute charges (`\$2.585/hr` / `\$1,887.05/month`), the live GKE cluster (`llm-d-pd-lab`) was verified end-to-end and then cleanly torn down via `make cleanup-gke` and `AUTHORIZE_DESTROY=true make tf-destroy` at the conclusion of final verification (recorded in [`artifacts/test-results/terraform-destroy-result.json`](./artifacts/test-results/terraform-destroy-result.json)). Follow [Section 6.3](#63-full-cloud-provisioning--end-to-end-verification-pipeline) to re-provision the cluster at any time, or [Section 6.1](#61-run-locally-in-simulated-educational-mode-no-cloud-cluster-required) to run the full observatory locally in Simulated Mode.
+> **Cloud Environment Lifecycle Notice**: To prevent ongoing cloud compute charges (`$2.585/hr` / `$1,887.05/month`), the live GKE cluster (`llm-d-pd-lab`) was verified end-to-end and then cleanly torn down via `make cleanup-gke` and `AUTHORIZE_DESTROY=true make tf-destroy` at the conclusion of final verification (recorded in [`artifacts/test-results/terraform-destroy-result.json`](./artifacts/test-results/terraform-destroy-result.json)). Follow [Section 6.3](#63-full-cloud-provisioning--end-to-end-verification-pipeline) to re-provision the cluster at any time, or [Section 6.1](#61-run-locally-in-simulated-educational-mode-no-cloud-cluster-required) to run the full observatory locally in Simulated Mode.
 
 ### 3.1 Verified Physical Node Separation (`GET /api/topology`)
 
@@ -176,7 +176,7 @@ Extracted from [`artifacts/test-results/live-nixl-kv-transfer-proof.json`](./art
 | `vllm:nixl_bytes_transferred_sum` (KV Bytes Moved) | `40,894,464 B` | `52,690,944 B` | **`+11,796,480 B` (`11.25 MiB`)** | `aggregate` |
 | `vllm:nixl_xfer_time_seconds_sum` (Total Transfer Time) | `0.1465 s` | `0.2123 s` | **`+0.0658 s` (`4.08 ms` mean)** | `aggregate` |
 | `vllm:nixl_post_time_seconds_sum` (Descriptor Post Time) | `0.0039 s` | `0.0054 s` | **`+0.0015 s` (`0.10 ms` mean)** | `aggregate` |
-| `vllm:nixl_num_failed_transfers` (Failed Transfers) | `0` | `0` | **`0`** | `aggregate` |
+| `vllm:nixl_num_failed_transfers_total` (Failed Transfers) | `0` | `0` | **`0`** | `aggregate` |
 | `vllm:external_prefix_cache_hits_total` (KV Cache Hits) | `2,945 tokens` | `3,754 tokens` | **`+809 tokens`** | `aggregate` |
 
 ### 3.3 Live GKE Benchmark Regimes
@@ -311,7 +311,7 @@ AUTHORIZE_DESTROY=true make tf-destroy
 
 ### 7.2 Security & Cost Summary
 - **Defense-in-Depth Security**: Enforces default SHA-256 prompt redaction (`OBSERVER_REDACT_PROMPTS=true`), SSRF protection (`upstream_override_forbidden`), model allowlisting, non-root containers, and Kubernetes `NetworkPolicy` isolation (see [`docs/SECURITY.md`](./docs/SECURITY.md)).
-- **Cost Profile**: When active in `us-west4-a`, the 3-node GKE cluster (`2x c3-standard-22` + `1x e2-standard-4`) costs approximately **`\$2.585/hr` (`\$62.04/day`)**. Destroying the cluster when not in active use eliminates all compute, disk, and NAT gateway charges.
+- **Cost Profile**: When active in `us-west4-a`, the 3-node GKE cluster (`2x c3-standard-22` + `1x e2-standard-4`) costs approximately **`$2.585/hr` (`$62.04/day`)**. Destroying the cluster when not in active use eliminates all compute, disk, and NAT gateway charges.
 
 ---
 

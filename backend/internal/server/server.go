@@ -7,8 +7,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
-	"net/http/httptest"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +24,8 @@ import (
 	"github.com/devenes/llm-d-pd-disaggregation-lab/backend/internal/upstream"
 	"github.com/google/uuid"
 )
+
+var validRequestIDRegex = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
 
 // Server exposes the P/D Disaggregation Observer API HTTP endpoints.
 type Server struct {
@@ -188,7 +191,9 @@ func (s *Server) handleInfer(forceStream bool) http.HandlerFunc {
 		}
 
 		reqID := strings.TrimSpace(r.Header.Get("X-Request-Id"))
-		if reqID == "" {
+		if reqID == "" || !validRequestIDRegex.MatchString(reqID) {
+			reqID = "req_" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]
+		} else if _, exists := s.hub.GetRequest(reqID); exists {
 			reqID = "req_" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]
 		}
 
@@ -199,14 +204,15 @@ func (s *Server) handleInfer(forceStream bool) http.HandlerFunc {
 		}
 
 		var (
-			traceID string
-			spanEnd func()
+			traceID  string
+			spanOnce sync.Once
+			spanEnd  func()
 		)
 		if s.tracer != nil {
 			cCtx, otelSpan, tID, _ := s.tracer.StartRequestSpan(reqCtx, reqID, inferReq.Model, inferReq.RouterMode, inferReq.Stream)
 			reqCtx = cCtx
 			traceID = tID
-			spanEnd = func() { otelSpan.End() }
+			spanEnd = func() { spanOnce.Do(func() { otelSpan.End() }) }
 		} else {
 			traceID = strings.ReplaceAll(uuid.NewString(), "-", "")
 			spanEnd = func() {}
@@ -362,7 +368,8 @@ func (s *Server) handleGetRequestEvents(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
-	idleTimeout := time.NewTimer(15 * time.Second)
+	const sseIdleDuration = 15 * time.Second
+	idleTimeout := time.NewTimer(sseIdleDuration)
 	defer idleTimeout.Stop()
 
 	for {
@@ -375,6 +382,13 @@ func (s *Server) handleGetRequestEvents(w http.ResponseWriter, r *http.Request) 
 			if !open {
 				return
 			}
+			if !idleTimeout.Stop() {
+				select {
+				case <-idleTimeout.C:
+				default:
+				}
+			}
+			idleTimeout.Reset(sseIdleDuration)
 			if !sendEvent(ev) {
 				return
 			}
@@ -436,17 +450,42 @@ func (s *Server) handleRunBenchmark(w http.ResponseWriter, r *http.Request) {
 		env = benchmark.EnvMock
 	}
 	req.Environment = env
-	if req.Model == "" {
+	if strings.TrimSpace(req.Model) == "" {
 		req.Model = s.cfg.DefaultModel
+	}
+	if !s.cfg.IsModelAllowed(req.Model) {
+		writeJSONError(w, http.StatusBadRequest, "model_not_allowed",
+			fmt.Sprintf("model %q is not in configured allowlist %v", req.Model, s.cfg.AllowedModels), "")
+		return
+	}
+	if req.MaxTokens > s.cfg.MaxOutputTokens {
+		writeJSONError(w, http.StatusBadRequest, "max_tokens_exceeded",
+			fmt.Sprintf("max_tokens (%d) exceeds configured limit (%d)", req.MaxTokens, s.cfg.MaxOutputTokens), "")
+		return
 	}
 	if req.RouterMode == "" {
 		req.RouterMode = s.cfg.RouterMode
 	}
 	req.Stream = true
 
-	loopback := httptest.NewServer(s.Handler())
-	defer loopback.Close()
-	req.TargetURL = loopback.URL
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "loopback_listen_failed", err.Error(), "")
+		return
+	}
+	loopbackSrv := &http.Server{
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	go func() {
+		_ = loopbackSrv.Serve(ln)
+	}()
+	defer func() {
+		shutCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = loopbackSrv.Shutdown(shutCtx)
+	}()
+	req.TargetURL = "http://" + ln.Addr().String()
 
 	beforeNIXL := s.metrics.CaptureNIXLSnapshot(r.Context())
 	report, err := benchmark.Run(r.Context(), req)
@@ -455,15 +494,65 @@ func (s *Server) handleRunBenchmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	report.NIXLWindow = s.metrics.ComputeNIXLWindowDelta(r.Context(), beforeNIXL)
+	s.enrichBenchmarkPlacement(r.Context(), report)
 
 	s.benchMu.Lock()
 	if len(s.benchRuns) >= 25 {
-		s.benchRuns = s.benchRuns[1:]
+		s.benchRuns = s.benchRuns[:24]
 	}
 	s.benchRuns = append([]*benchmark.BenchmarkReport{report}, s.benchRuns...)
 	s.benchMu.Unlock()
 
 	writeJSON(w, http.StatusOK, report)
+}
+
+func (s *Server) enrichBenchmarkPlacement(ctx context.Context, report *benchmark.BenchmarkReport) {
+	if report == nil {
+		return
+	}
+	top := s.inspector.GetTopology(ctx)
+	allSeparate := top.Placement.DistinctNodesVerified
+	anySampleVerified := false
+
+	for i := range report.Samples {
+		sample := &report.Samples[i]
+		prefillPod := top.Placement.PrefillPod
+		prefillNode := top.Placement.PrefillNode
+		decodePod := top.Placement.DecodePod
+		decodeNode := top.Placement.DecodeNode
+
+		if sample.RequestID != "" {
+			if rec, ok := s.hub.GetRequest(sample.RequestID); ok {
+				if rec.PrefillPodName != "" {
+					prefillPod = rec.PrefillPodName
+				}
+				if rec.PrefillNodeName != "" {
+					prefillNode = rec.PrefillNodeName
+				}
+				if rec.DecodePodName != "" {
+					decodePod = rec.DecodePodName
+				}
+				if rec.DecodeNodeName != "" {
+					decodeNode = rec.DecodeNodeName
+				}
+			}
+		}
+
+		sample.PrefillPodName = prefillPod
+		sample.PrefillNodeName = prefillNode
+		sample.DecodePodName = decodePod
+		sample.DecodeNodeName = decodeNode
+		sep := prefillNode != "" && decodeNode != "" && prefillNode != decodeNode
+		sample.SeparateNodes = &sep
+		if sep {
+			anySampleVerified = true
+		} else {
+			allSeparate = false
+		}
+	}
+
+	verified := top.Placement.DistinctNodesVerified && (len(report.Samples) == 0 || (allSeparate && anySampleVerified))
+	report.VerifiedSeparateNodes = &verified
 }
 
 func (s *Server) handlePrometheusMetrics(w http.ResponseWriter, _ *http.Request) {

@@ -21,7 +21,7 @@ All deployed components are pinned to mutually compatible upstream releases (`de
 - **Model Server & NIXL**: `docker.io/vllm/vllm-openai-cpu:v0.31.0` layered with `nixl==1.5.1` (`NixlConnector`, OpenUCX backend) serving `Qwen/Qwen2.5-0.5B-Instruct`.
 
 ### 1.3 Hardware Constraint & Real NIXL UCX TCP Transport Adaptation
-During preflight (`scripts/preflight.sh` -> `artifacts/test-results/preflight-report.json`), we verified that GCP project `your-gcp-project-id` has `GPUS_ALL_REGIONS = 0` and `NVIDIA_L4_GPUS = 0` in `us-west4`.
+During preflight (`scripts/preflight.sh` -> `artifacts/test-results/preflight-report.json`), we verified that the target GCP project has `GPUS_ALL_REGIONS = 0` and `NVIDIA_L4_GPUS = 0` in `us-west4`.
 Rather than falling back to a mock or simulated transfer, we engineered a **100% genuine, upstream-compatible NIXL UCX DRAM-to-DRAM deployment** (`deploy/model-server/Dockerfile.vllm-cpu-nixl`):
 - Provisions two separate `c3-standard-22` (22 vCPU, 88 GiB RAM, Intel Sapphire Rapids AMX BF16) node pools (`prefill-pool` and `decode-pool`) in `us-west4-a`.
 - Configures Prefill vLLM with `--kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer","kv_buffer_device":"cpu","kv_connector_extra_config":{"backends":["UCX"]}}'`.

@@ -31,6 +31,7 @@ const (
 
 // RunConfig specifies benchmark parameters for Screen C and the CLI benchmark harness.
 type RunConfig struct {
+	Name           string          `json:"name,omitempty"`
 	TargetURL      string          `json:"target_url"`
 	Environment    EnvironmentMode `json:"environment"`
 	Model          string          `json:"model"`
@@ -65,6 +66,11 @@ type SampleResult struct {
 	PromptTokens     int       `json:"prompt_tokens"`
 	CompletionTokens int       `json:"completion_tokens"`
 	TokensPerSec     float64   `json:"tokens_per_sec"`
+	PrefillPodName   string    `json:"prefill_pod_name,omitempty"`
+	PrefillNodeName  string    `json:"prefill_node_name,omitempty"`
+	DecodePodName    string    `json:"decode_pod_name,omitempty"`
+	DecodeNodeName   string    `json:"decode_node_name,omitempty"`
+	SeparateNodes    *bool     `json:"separate_nodes,omitempty"`
 	ErrorMessage     string    `json:"error_message,omitempty"`
 	ITLSamplesMs     []float64 `json:"-"`
 }
@@ -83,12 +89,14 @@ type DistributionStats struct {
 // BenchmarkReport is the complete benchmark output exported as JSON/CSV and returned to the UI.
 type BenchmarkReport struct {
 	RunID                 string                  `json:"run_id"`
+	Name                  string                  `json:"name,omitempty"`
 	Timestamp             string                  `json:"timestamp"`
 	Environment           EnvironmentMode         `json:"environment"`
 	IsSimulated           bool                    `json:"is_simulated"`
 	ProvenanceNote        string                  `json:"provenance_note"`
 	Config                RunConfig               `json:"config"`
 	ScenarioPassed        bool                    `json:"scenario_passed"`
+	VerifiedSeparateNodes *bool                   `json:"verified_separate_nodes,omitempty"`
 	WarmupCount           int                     `json:"warmup_count"`
 	MeasuredCount         int                     `json:"measured_count"`
 	CompletedCount        int                     `json:"completed_count"`
@@ -160,6 +168,12 @@ func Run(ctx context.Context, cfg RunConfig) (*BenchmarkReport, error) {
 	if cfg.OutputProfile == "" {
 		cfg.OutputProfile = "short"
 	}
+	if cfg.WarmupRequests < 0 {
+		cfg.WarmupRequests = 0
+	}
+	if cfg.WarmupRequests > 10 {
+		cfg.WarmupRequests = 10
+	}
 	if cfg.Concurrency <= 0 {
 		cfg.Concurrency = 1
 	}
@@ -183,6 +197,7 @@ func Run(ctx context.Context, cfg RunConfig) (*BenchmarkReport, error) {
 			IdleConnTimeout:     90 * time.Second,
 		},
 	}
+	defer client.CloseIdleConnections()
 
 	for w := 0; w < cfg.WarmupRequests; w++ {
 		if ctx.Err() != nil {
@@ -226,9 +241,14 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 	promptText, estPromptToks := DeterministicPrompt(cfg.PromptProfile, idx, cfg.Seed)
 	maxToks := OutputMaxTokens(cfg.OutputProfile, cfg.MaxTokens)
 
-	reqCtx, cancel := context.WithTimeout(parentCtx, cfg.RequestTimeout)
+	var (
+		reqCtx context.Context
+		cancel context.CancelFunc
+	)
 	if cfg.CancelAfterMs > 0 {
 		reqCtx, cancel = context.WithTimeout(parentCtx, time.Duration(cfg.CancelAfterMs)*time.Millisecond)
+	} else {
+		reqCtx, cancel = context.WithTimeout(parentCtx, cfg.RequestTimeout)
 	}
 	defer cancel()
 
@@ -308,16 +328,29 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 	if !cfg.Stream {
 		raw, readErr := io.ReadAll(resp.Body)
 		durMs := round2(float64(time.Since(start).Nanoseconds()) / 1e6)
-		if readErr != nil && cfg.CancelAfterMs > 0 {
+		if readErr != nil {
+			if errors.Is(reqCtx.Err(), context.Canceled) || errors.Is(reqCtx.Err(), context.DeadlineExceeded) || cfg.CancelAfterMs > 0 {
+				return SampleResult{
+					Index:        idx,
+					RequestID:    reqID,
+					Phase:        phase,
+					Status:       "cancelled",
+					HTTPStatus:   499,
+					TTFBMs:       &ttfbMs,
+					DurationMs:   durMs,
+					PromptTokens: estPromptToks,
+				}
+			}
 			return SampleResult{
 				Index:        idx,
 				RequestID:    reqID,
 				Phase:        phase,
-				Status:       "cancelled",
-				HTTPStatus:   499,
+				Status:       "failed",
+				HTTPStatus:   resp.StatusCode,
 				TTFBMs:       &ttfbMs,
 				DurationMs:   durMs,
 				PromptTokens: estPromptToks,
+				ErrorMessage: fmt.Sprintf("failed reading response body: %v", readErr),
 			}
 		}
 		var parsed struct {
@@ -327,6 +360,10 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 			} `json:"usage"`
 		}
 		_ = json.Unmarshal(raw, &parsed)
+		promptToks := estPromptToks
+		if parsed.Usage.PromptTokens > 0 {
+			promptToks = parsed.Usage.PromptTokens
+		}
 		compToks := parsed.Usage.CompletionTokens
 		if compToks == 0 {
 			compToks = maxToks
@@ -343,17 +380,19 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 			HTTPStatus:       resp.StatusCode,
 			TTFBMs:           &ttfbMs,
 			DurationMs:       durMs,
-			PromptTokens:     estPromptToks,
+			PromptTokens:     promptToks,
 			CompletionTokens: compToks,
 			TokensPerSec:     tps,
 		}
 	}
 
 	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64*1024), 512*1024)
 	var (
 		ttftMs        *float64
 		lastTokenTime time.Time
 		itlSamples    []float64
+		promptToks    = estPromptToks
 		compToks      int
 	)
 
@@ -372,8 +411,23 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 					Content string `json:"content"`
 				} `json:"delta"`
 			} `json:"choices"`
+			Usage *struct {
+				PromptTokens     int `json:"prompt_tokens"`
+				CompletionTokens int `json:"completion_tokens"`
+			} `json:"usage"`
 		}
-		if err := json.Unmarshal([]byte(dataStr), &chunk); err != nil || len(chunk.Choices) == 0 {
+		if err := json.Unmarshal([]byte(dataStr), &chunk); err != nil {
+			continue
+		}
+		if chunk.Usage != nil {
+			if chunk.Usage.PromptTokens > 0 {
+				promptToks = chunk.Usage.PromptTokens
+			}
+			if chunk.Usage.CompletionTokens > 0 {
+				compToks = chunk.Usage.CompletionTokens
+			}
+		}
+		if len(chunk.Choices) == 0 {
 			continue
 		}
 		if chunk.Choices[0].Delta.Content == "" {
@@ -393,18 +447,34 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 	}
 
 	durMs := round2(float64(time.Since(start).Nanoseconds()) / 1e6)
-	if scanner.Err() != nil && (errors.Is(reqCtx.Err(), context.Canceled) || errors.Is(reqCtx.Err(), context.DeadlineExceeded) || cfg.CancelAfterMs > 0) {
+	if scanErr := scanner.Err(); scanErr != nil {
+		if errors.Is(reqCtx.Err(), context.Canceled) || errors.Is(reqCtx.Err(), context.DeadlineExceeded) || cfg.CancelAfterMs > 0 {
+			return SampleResult{
+				Index:            idx,
+				RequestID:        reqID,
+				Phase:            phase,
+				Status:           "cancelled",
+				HTTPStatus:       499,
+				TTFBMs:           &ttfbMs,
+				TTFTMs:           ttftMs,
+				DurationMs:       durMs,
+				PromptTokens:     promptToks,
+				CompletionTokens: compToks,
+				ITLSamplesMs:     itlSamples,
+			}
+		}
 		return SampleResult{
 			Index:            idx,
 			RequestID:        reqID,
 			Phase:            phase,
-			Status:           "cancelled",
-			HTTPStatus:       499,
+			Status:           "failed",
+			HTTPStatus:       resp.StatusCode,
 			TTFBMs:           &ttfbMs,
 			TTFTMs:           ttftMs,
 			DurationMs:       durMs,
-			PromptTokens:     estPromptToks,
+			PromptTokens:     promptToks,
 			CompletionTokens: compToks,
+			ErrorMessage:     fmt.Sprintf("SSE stream interrupted: %v", scanErr),
 			ITLSamplesMs:     itlSamples,
 		}
 	}
@@ -427,7 +497,7 @@ func executeSingle(parentCtx context.Context, client *http.Client, cfg RunConfig
 		DurationMs:       durMs,
 		MeanITLMs:        meanITL,
 		P95ITLMs:         p95ITL,
-		PromptTokens:     estPromptToks,
+		PromptTokens:     promptToks,
 		CompletionTokens: compToks,
 		TokensPerSec:     tps,
 		ITLSamplesMs:     itlSamples,
@@ -493,6 +563,7 @@ func summarizeReport(cfg RunConfig, samples []SampleResult, wallDur time.Duratio
 
 	return &BenchmarkReport{
 		RunID:                 fmt.Sprintf("bench_%d", time.Now().UTC().UnixMilli()),
+		Name:                  strings.TrimSpace(cfg.Name),
 		Timestamp:             time.Now().UTC().Format(time.RFC3339Nano),
 		Environment:           cfg.Environment,
 		IsSimulated:           isSim,
@@ -534,7 +605,6 @@ func WriteCSV(path string, report *BenchmarkReport) error {
 	defer f.Close()
 
 	w := csv.NewWriter(f)
-	defer w.Flush()
 
 	header := []string{
 		"environment", "is_simulated", "index", "request_id", "status", "http_status",
@@ -574,7 +644,8 @@ func WriteCSV(path string, report *BenchmarkReport) error {
 			return err
 		}
 	}
-	return nil
+	w.Flush()
+	return w.Error()
 }
 
 func calcStats(vals []float64) DistributionStats {

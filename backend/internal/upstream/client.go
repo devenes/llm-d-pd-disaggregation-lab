@@ -426,8 +426,18 @@ func (c *Client) handleStreamingResponse(ctx context.Context, reqID string, star
 		}
 	}
 
-	if err := scanner.Err(); err != nil && errors.Is(ctx.Err(), context.Canceled) {
-		c.cancelRequest(reqID, startTime, promptTokens, completionTokens, ttftDur)
+	if err := scanner.Err(); err != nil {
+		if errors.Is(ctx.Err(), context.Canceled) {
+			c.cancelRequest(reqID, startTime, promptTokens, completionTokens, ttftDur)
+			return
+		}
+		errMsg := fmt.Sprintf("upstream SSE stream interrupted: %v", err)
+		statusCode := http.StatusBadGateway
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			statusCode = http.StatusGatewayTimeout
+		}
+		// Headers were already sent when streamToClient is true, so pass nil ResponseWriter to avoid duplicate WriteHeader calls.
+		c.failRequest(reqID, startTime, statusCode, errMsg, true, selectedEndpoint, decodePodName, decodeNodeName, nil, false)
 		return
 	}
 

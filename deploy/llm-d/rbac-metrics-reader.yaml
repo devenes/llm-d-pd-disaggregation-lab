@@ -34,9 +34,6 @@ subjects:
   - kind: ServiceAccount
     name: pd-observer-api
     namespace: llm-d-pd-lab
-  - kind: ServiceAccount
-    name: default
-    namespace: llm-d-pd-lab
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

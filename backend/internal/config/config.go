@@ -201,6 +201,8 @@ func LoadFromEnv() (Config, error) {
 	}
 	if v := strings.TrimSpace(os.Getenv("OBSERVER_DISAGGREGATEDSET_NAME")); v != "" {
 		cfg.DisaggregatedSetName = v
+	} else if v := strings.TrimSpace(os.Getenv("OBSERVER_DISAGGREGATED_SET_NAME")); v != "" {
+		cfg.DisaggregatedSetName = v
 	}
 
 	if err := cfg.Validate(); err != nil {
@@ -217,6 +219,9 @@ func (c Config) Validate() error {
 	if len(c.AllowedModels) == 0 {
 		return fmt.Errorf("allowed_models must not be empty")
 	}
+	if c.DefaultModel != "" && !c.IsModelAllowed(c.DefaultModel) {
+		return fmt.Errorf("default_model %q must be in allowed_models %v", c.DefaultModel, c.AllowedModels)
+	}
 	if c.MaxRequestBodyBytes <= 0 || c.MaxRequestBodyBytes > 10*1024*1024 {
 		return fmt.Errorf("max_request_body_bytes out of safe bounds: %d", c.MaxRequestBodyBytes)
 	}
@@ -225,6 +230,12 @@ func (c Config) Validate() error {
 	}
 	if c.MaxConcurrentReqs <= 0 || c.MaxConcurrentReqs > 512 {
 		return fmt.Errorf("max_concurrent_requests out of safe bounds: %d", c.MaxConcurrentReqs)
+	}
+	if c.RequestTimeout <= 0 {
+		return fmt.Errorf("request_timeout must be positive: %s", c.RequestTimeout)
+	}
+	if c.MaxRetainedRequests <= 0 {
+		return fmt.Errorf("max_retained_requests must be positive: %d", c.MaxRetainedRequests)
 	}
 	return nil
 }

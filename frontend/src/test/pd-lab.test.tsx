@@ -3,7 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ObservationBadge } from '../components/ObservationBadge';
 import { ScreenLearningLab } from '../components/ScreenLearningLab';
 import { ScreenTimeline } from '../components/ScreenTimeline';
-import { normalizeRequests, normalizeTrace } from '../utils/normalize';
+import {
+  normalizeConfig,
+  normalizeMetrics,
+  normalizeRequests,
+  normalizeTrace,
+  normalizeBenchmarks,
+} from '../utils/normalize';
 import App from '../App';
 
 // Mock ResizeObserver for React Flow and Recharts in JSDOM
@@ -146,9 +152,9 @@ const mockMetrics = {
   },
   sidecar_requests_total: 5,
   epp_requests_total: 5,
-  nixl_side_channel_port: 5557,
+  nixl_side_channel_port: 5600,
   nixl_transport_description:
-    'NIXL UCX TCP socket transport (UCX_TLS=shm,tcp,cuda_copy)',
+    'NIXL UCX TCP over Pod network (UCX_TLS=tcp,sm,self)',
 };
 
 const mockRequests = [
@@ -593,7 +599,7 @@ describe('ScreenTimeline Complete Lifecycle, NIXL Scope, Decode Streaming, and S
     ).toHaveTextContent('10.24.2.8:8000');
   });
 
-  it('normalizes timestamps against request start, sorts events chronologically, distinguishes event semantics, keeps KV transfer offset null, and treats completion as a milestone', () => {
+  it('normalizes timestamps against request start, sorts events chronologically, distinguishes event semantics, keeps KV transfer offset null, and treats completion as a milestone', async () => {
     const rawOutOfOrderRequest = {
       request_id: 'req_chronological_001',
       trace_id: 'trace_chrono_001',
@@ -788,6 +794,9 @@ describe('ScreenTimeline Complete Lifecycle, NIXL Scope, Decode Streaming, and S
     expect(normReq.e2e_latency_ms).toBe(620.0);
 
     // 5. Render ScreenTimeline and verify UI representation of span vs event offset, inferred KV stage, and milestone completion
+    const fetchMock = vi.fn(async () => ({ ok: false, json: async () => null }));
+    vi.stubGlobal('fetch', fetchMock);
+
     render(
       <ScreenTimeline
         requests={[normReq]}
@@ -795,6 +804,10 @@ describe('ScreenTimeline Complete Lifecycle, NIXL Scope, Decode Streaming, and S
         onSelectRequest={() => {}}
       />
     );
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 
     expect(screen.getByTestId('lifecycle-stage-kv_cache_transfer')).toHaveTextContent(
       /Inferred \(Post-Prefill\)/i
@@ -813,6 +826,144 @@ describe('ScreenTimeline Complete Lifecycle, NIXL Scope, Decode Streaming, and S
     );
     expect(screen.getByTestId('lifecycle-event-request_completed')).toHaveTextContent(
       /Milestone · E2E Summary: 620\.00 ms/i
+    );
+  });
+});
+
+describe('Normalization Provenance Integrity & Error Surfaces', () => {
+  it('normalizes backend /api/config mock_mode and default_model accurately', () => {
+    const cfg = normalizeConfig({
+      mock_mode: true,
+      namespace: 'custom-ns',
+      default_model: 'Qwen/Qwen2.5-0.5B-Instruct',
+      disaggregated_set_name: 'custom-pd',
+      upstream_url: 'http://gateway.local',
+      redact_prompts: true,
+    });
+    expect(cfg.execution_mode).toBe('simulated');
+    expect(cfg.namespace).toBe('custom-ns');
+    expect(cfg.model_id).toBe('Qwen/Qwen2.5-0.5B-Instruct');
+    expect(cfg.gateway_url).toBe('http://gateway.local');
+  });
+
+  it('extracts real worker series in normalizeMetrics and keeps unavailable KV cache null', () => {
+    const withSeries = normalizeMetrics({
+      mock_mode: false,
+      nixl: {
+        transfer_count_total: 7,
+        bytes_transferred_total: 65536,
+        observation_kind: 'aggregate',
+      },
+      series: [
+        { name: 'llm_d_epp_request_total', value: 19 },
+        { name: 'prefill_vllm_requests_running', value: 2 },
+        { name: 'prefill_vllm_requests_waiting', value: 1 },
+        { name: 'prefill_vllm_kv_cache_usage_percent', value: 0.45 },
+        { name: 'decode_vllm_requests_running', value: 3 },
+        { name: 'decode_vllm_kv_cache_usage_percent', value: 14.2 },
+      ],
+    });
+    expect(withSeries.epp_requests_total).toBe(19);
+    expect(withSeries.prefill.num_requests_running).toBe(2);
+    expect(withSeries.prefill.num_requests_waiting).toBe(1);
+    expect(withSeries.prefill.kv_cache_usage_percent).toBe(0.45);
+    expect(withSeries.decode.num_requests_running).toBe(3);
+    expect(withSeries.decode.kv_cache_usage_percent).toBe(14.2);
+
+    const missingKV = normalizeMetrics({
+      mock_mode: false,
+      nixl: { transfer_count_total: 0 },
+      series: [],
+    });
+    expect(missingKV.prefill.kv_cache_usage_percent).toBeNull();
+    expect(missingKV.decode.kv_cache_usage_percent).toBeNull();
+  });
+
+  it('does not fabricate verified_separate_nodes or fake pods in normalizeBenchmarks', () => {
+    const [unverified] = normalizeBenchmarks({
+      runs: [
+        {
+          run_id: 'bench_unverified',
+          name: 'Same Node Check',
+          is_simulated: false,
+          verified_separate_nodes: false,
+          measured_count: 1,
+          completed_count: 1,
+          samples: [
+            {
+              index: 0,
+              request_id: 'req_1',
+              status: 'completed',
+              duration_ms: 100,
+              prefill_node_name: 'shared-node',
+              decode_node_name: 'shared-node',
+              separate_nodes: false,
+            },
+          ],
+        },
+      ],
+    });
+    expect(unverified.name).toBe('Same Node Check');
+    expect(unverified.verified_separate_nodes).toBe(false);
+    expect(unverified.samples[0].prefill_node_name).toBe('shared-node');
+    expect(unverified.samples[0].separate_nodes).toBe(false);
+  });
+
+  it('renders an accessible alert banner when POST /api/infer fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes('/api/infer') && init?.method === 'POST') {
+          return {
+            ok: false,
+            status: 400,
+            statusText: 'Bad Request',
+            headers: new Headers(),
+            json: async () => ({
+              error: { message: 'model not in configured allowlist' },
+            }),
+          };
+        }
+        if (url.includes('/api/config')) {
+          return {
+            ok: true,
+            json: async () => ({ mock_mode: true, namespace: 'llm-d-pd-lab' }),
+          };
+        }
+        if (url.includes('/api/topology')) {
+          return { ok: true, json: async () => mockTopology };
+        }
+        if (url.includes('/api/metrics')) {
+          return { ok: true, json: async () => mockMetrics };
+        }
+        if (url.includes('/api/requests')) {
+          return { ok: true, json: async () => [] };
+        }
+        if (url.includes('/api/benchmarks')) {
+          return { ok: true, json: async () => [] };
+        }
+        return { ok: true, json: async () => ({}) };
+      })
+    );
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('send-request-btn')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('send-request-btn'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('request-error-banner')).toHaveTextContent(
+        /model not in configured allowlist/i
+      );
+    });
+    expect(screen.getByTestId('request-error-banner')).toHaveAttribute(
+      'role',
+      'alert'
+    );
+    expect(screen.getByTestId('active-lifecycle-stage')).toHaveTextContent(
+      /request_failed/i
     );
   });
 });

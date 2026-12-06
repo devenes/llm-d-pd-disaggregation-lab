@@ -117,16 +117,27 @@ kinds = [d.get("kind") for d in rendered_pd]
 helm_ok = "InferencePool" in kinds and "Deployment" in kinds and "ConfigMap" in kinds
 record("helm_rendered_resources", helm_ok, f"Rendered kinds: {kinds}")
 
-# Check no unpinned :latest tags anywhere
+# Check no unpinned :latest tags anywhere (including DisaggregatedSet role templates)
 unpinned = []
 for rel, docs in docs_by_file.items():
     for d in docs:
         spec = d.get("spec", {})
-        tmpl_spec = spec.get("template", {}).get("spec", {})
-        for c in tmpl_spec.get("containers", []) + tmpl_spec.get("initContainers", []):
-            img = c.get("image", "")
-            if img.endswith(":latest") or ":" not in img:
-                unpinned.append(f"{rel}:{img}")
+        pod_specs = []
+        if isinstance(spec.get("template"), dict):
+            pod_specs.append(spec["template"].get("spec", {}))
+        for role in spec.get("roles", []) or []:
+            if isinstance(role, dict):
+                r_spec = role.get("spec", role)
+                lwt = r_spec.get("leaderWorkerTemplate", {}) or {}
+                for tmpl_key in ("leaderTemplate", "workerTemplate"):
+                    tmpl = lwt.get(tmpl_key)
+                    if isinstance(tmpl, dict):
+                        pod_specs.append(tmpl.get("spec", {}))
+        for tmpl_spec in pod_specs:
+            for c in (tmpl_spec.get("containers") or []) + (tmpl_spec.get("initContainers") or []):
+                img = c.get("image", "")
+                if img.endswith(":latest") or ":" not in img:
+                    unpinned.append(f"{rel}:{img}")
 record("pinned_container_images", len(unpinned) == 0, f"unpinned={unpinned}")
 
 report = {

@@ -9,6 +9,11 @@ OUT_DIR="${ROOT_DIR}/artifacts/test-results"
 mkdir -p "${OUT_DIR}"
 source "${ROOT_DIR}/deploy/versions.env"
 
+if [[ -z "${PROJECT_ID}" || "${PROJECT_ID}" == "your-gcp-project-id" ]]; then
+  echo "ERROR: PROJECT_ID must be set to your real GCP project ID (e.g. export PROJECT_ID=my-gcp-project)." >&2
+  exit 1
+fi
+
 echo "=== 1. Verifying kubectl context targets ${CLUSTER_NAME} in ${ZONE} (${PROJECT_ID}) ==="
 CURRENT_CTX="$(kubectl config current-context || true)"
 if [[ "${CURRENT_CTX}" != *"${CLUSTER_NAME}"* ]]; then
