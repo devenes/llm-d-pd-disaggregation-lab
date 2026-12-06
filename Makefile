@@ -1,5 +1,5 @@
 .PHONY: preflight tf-plan tf-apply render-manifests validate-manifests \
-        test-backend test-frontend test-e2e build-images publish-images \
+        fmt-backend test-backend test-frontend test-e2e build-images publish-images \
         deploy-gke verify-live compose-config cleanup-gke tf-destroy
 
 preflight:
@@ -17,8 +17,11 @@ render-manifests:
 validate-manifests:
 	./scripts/validate-manifests.sh
 
+fmt-backend:
+	cd backend && gofmt -w .
+
 test-backend:
-	cd backend && gofmt -w . && go vet ./... && go test -count=1 -v -race ./...
+	cd backend && test -z "$$(gofmt -l .)" && go vet ./... && go test -count=1 -v -race ./...
 
 test-frontend:
 	cd frontend && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run build

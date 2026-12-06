@@ -36,6 +36,7 @@ if destructive:
     sys.exit(1)
 print("Plan safety check passed: 0 deletions, 0 replacements.")
 PY
+rm -f "${OUT_DIR}/tfplan-raw.json"
 
 echo "=== Applying Terraform plan ==="
 START_TS="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
@@ -70,7 +71,7 @@ for item in nodes_doc.get("items", []):
         "name": item.get("metadata", {}).get("name"),
         "zone": labels.get("topology.kubernetes.io/zone", ""),
         "instance_type": labels.get("node.kubernetes.io/instance-type", ""),
-        "workload_pool": labels.get("llm-d.ai/workload-pool", ""),
+        "workload_pool": labels.get("llm-d.ai/workload-pool") or labels.get("cloud.google.com/gke-nodepool", ""),
         "pd_role": labels.get("llm-d.ai/pd-role", ""),
         "ready": ready,
     })

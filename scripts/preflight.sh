@@ -7,13 +7,18 @@ ZONE="${ZONE:-us-west4-a}"
 CLUSTER_NAME="${CLUSTER_NAME:-llm-d-pd-lab}"
 OUT_DIR="${OUT_DIR:-artifacts/test-results}"
 
+if [[ -z "$PROJECT_ID" || "$PROJECT_ID" == "your-gcp-project-id" ]]; then
+  echo "ERROR: PROJECT_ID must be set to your real GCP project ID (e.g. export PROJECT_ID=my-gcp-project)." >&2
+  exit 1
+fi
+
 mkdir -p "$OUT_DIR"
 REPORT_FILE="${OUT_DIR}/preflight-report.json"
 
 echo "=== llm-d-pd-disaggregation-lab Preflight Check ==="
 echo "Project: $PROJECT_ID | Region: $REGION | Zone: $ZONE | Cluster: $CLUSTER_NAME"
 
-for tool in gcloud terraform kubectl helm docker go node npm python3; do
+for tool in gcloud terraform kubectl helm docker go node pnpm python3; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "ERROR: Required tool '$tool' is not installed." >&2
     exit 1
@@ -68,6 +73,10 @@ two_c3_nodes_feasible = (
     and (in_use_addrs["limit"] - in_use_addrs["usage"]) >= 3.0
 )
 
+gpu_avail = gpus_all_regions["limit"] - gpus_all_regions["usage"]
+l4_avail = l4_gpus["limit"] - l4_gpus["usage"]
+t4_avail = t4_gpus["limit"] - t4_gpus["usage"]
+
 report = {
     "timestamp": datetime.now(timezone.utc).isoformat(),
     "project_id": project_id,
@@ -90,8 +99,9 @@ report = {
     "feasibility": {
         "two_concurrent_gpu_worker_nodes_feasible": two_gpu_nodes_feasible,
         "gpu_blocker_reason": (
-            "Project-wide GPUS_ALL_REGIONS limit is 1.0 (< 2 required for separate prefill and decode GPU nodes) "
-            "and regional PREEMPTIBLE_CPUS limit is 0.0."
+            f"Available GPU quota insufficient for two separate GPU nodes "
+            f"(GPUS_ALL_REGIONS available={gpu_avail:.1f}, NVIDIA_L4_GPUS available={l4_avail:.1f}, "
+            f"NVIDIA_T4_GPUS available={t4_avail:.1f}; >= 2.0 required)."
             if not two_gpu_nodes_feasible else None
         ),
         "two_concurrent_c3_amx_worker_nodes_feasible": two_c3_nodes_feasible,

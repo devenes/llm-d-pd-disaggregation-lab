@@ -12,6 +12,8 @@ source "${ROOT_DIR}/deploy/versions.env"
 
 OBSERVER_PORT="${OBSERVER_LOCAL_PORT:-18081}"
 FRONTEND_PORT="${FRONTEND_LOCAL_PORT:-15174}"
+PF_OBSERVER_LOG="$(mktemp -t pf-observer.XXXXXX.log)"
+PF_FRONTEND_LOG="$(mktemp -t pf-frontend.XXXXXX.log)"
 
 cleanup_port_forwards() {
   if [[ -n "${PF_OBSERVER_PID:-}" ]]; then
@@ -20,6 +22,7 @@ cleanup_port_forwards() {
   if [[ -n "${PF_FRONTEND_PID:-}" ]]; then
     kill "${PF_FRONTEND_PID}" >/dev/null 2>&1 || true
   fi
+  rm -f "${PF_OBSERVER_LOG}" "${PF_FRONTEND_LOG}"
 }
 trap cleanup_port_forwards EXIT
 
@@ -30,17 +33,38 @@ kubectl -n "${NAMESPACE}" get leaderworkersets -o json > "${OUT_DIR}/live-leader
 kubectl -n "${NAMESPACE}" get pods -o json > "${OUT_DIR}/live-pods.json"
 
 echo "=== 2. Starting Port-Forwards to pd-observer-api (:${OBSERVER_PORT}) and pd-lab-frontend (:${FRONTEND_PORT}) ==="
-kubectl -n "${NAMESPACE}" port-forward svc/pd-observer-api "${OBSERVER_PORT}:8080" >/tmp/pf-observer.log 2>&1 &
+kubectl -n "${NAMESPACE}" port-forward svc/pd-observer-api "${OBSERVER_PORT}:8080" >"${PF_OBSERVER_LOG}" 2>&1 &
 PF_OBSERVER_PID=$!
-kubectl -n "${NAMESPACE}" port-forward svc/pd-lab-frontend "${FRONTEND_PORT}:8080" >/tmp/pf-frontend.log 2>&1 &
+kubectl -n "${NAMESPACE}" port-forward svc/pd-lab-frontend "${FRONTEND_PORT}:8080" >"${PF_FRONTEND_LOG}" 2>&1 &
 PF_FRONTEND_PID=$!
 
-for i in $(seq 1 30); do
+OBSERVER_READY=false
+for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${OBSERVER_PORT}/healthz" >/dev/null 2>&1; then
+    OBSERVER_READY=true
     break
   fi
   sleep 1
 done
+if [[ "${OBSERVER_READY}" != "true" ]]; then
+  echo "ERROR: pd-observer-api port-forward on :${OBSERVER_PORT} did not become ready within 30s." >&2
+  cat "${PF_OBSERVER_LOG}" >&2 || true
+  exit 1
+fi
+
+FRONTEND_READY=false
+for _ in $(seq 1 30); do
+  if curl -fsS "http://127.0.0.1:${FRONTEND_PORT}/healthz" >/dev/null 2>&1; then
+    FRONTEND_READY=true
+    break
+  fi
+  sleep 1
+done
+if [[ "${FRONTEND_READY}" != "true" ]]; then
+  echo "ERROR: pd-lab-frontend port-forward on :${FRONTEND_PORT} did not become ready within 30s." >&2
+  cat "${PF_FRONTEND_LOG}" >&2 || true
+  exit 1
+fi
 
 BASE_URL="http://127.0.0.1:${OBSERVER_PORT}"
 

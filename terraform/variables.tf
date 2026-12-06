@@ -70,7 +70,7 @@ variable "decode_node_count" {
 }
 
 variable "enable_gpu_workers" {
-  description = "Attach NVIDIA GPUs to the prefill and decode worker node pools (requires GPUS_ALL_REGIONS >= 2; default false because your-gcp-project-id has GPUS_ALL_REGIONS = 1.0)."
+  description = "Attach NVIDIA GPUs to the prefill and decode worker node pools (requires GPUS_ALL_REGIONS >= 2 for separate prefill and decode GPU nodes; defaults to false to support CPU AMX + NIXL UCX TCP when GPU quota is unavailable)."
   type        = bool
   default     = false
 }
